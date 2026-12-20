@@ -1,0 +1,41 @@
+@import "tailwindcss";
+@import "@fontsource-variable/dm-sans";
+@import "@fontsource-variable/playfair-display";
+
+@theme {
+  --font-sans: "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display Variable", Georgia, serif;
+  --color-sand: #f8f1e4;
+  --color-shell: #fffaf1;
+  --color-lagoon: #0f766e;
+  --color-deep: #0b3b3c;
+  --color-coral: #f9735b;
+  --color-ink: #15201f;
+}
+
+html { background: var(--color-shell); color: var(--color-ink); -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
+body { font-family: var(--font-sans); }
+:focus-visible { outline: 2px solid var(--color-coral); outline-offset: 3px; border-radius: 6px; }
+
+.wave { animation: drift 9s linear infinite; }
+.wave-1 { animation-duration: 13s; animation-direction: reverse; }
+.wave-2 { animation-duration: 17s; }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(-80px); } }
+.sun-glow { animation: glow 6s ease-in-out infinite; transform-origin: 400px 190px; }
+@keyframes glow { 50% { transform: scale(1.08); opacity: .8; } }
+
+.card-shadow { box-shadow: 0 1px 2px rgba(11,59,60,.06), 0 12px 32px -12px rgba(11,59,60,.25); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: 999px; padding: .85rem 1.4rem; font-weight: 600; transition: transform .2s, background .2s, box-shadow .2s; }
+.btn:active { transform: scale(.98); }
+.btn-coral { background: var(--color-coral); color: white; box-shadow: 0 10px 24px -10px rgba(249,115,91,.8); }
+.btn-coral:hover { background: #f25c41; }
+.btn-coral:disabled { opacity: .5; cursor: not-allowed; }
+.btn-line { border: 1px solid rgba(21,32,31,.18); }
+.btn-line:hover { background: rgba(21,32,31,.05); }
+.field { width: 100%; border-radius: 14px; border: 1px solid rgba(21,32,31,.15); background: white; padding: .8rem 1rem; font: inherit; }
+.field:focus { outline: 2px solid var(--color-lagoon); outline-offset: 0; border-color: transparent; }
+.label { display: block; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(21,32,31,.6); margin-bottom: .35rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

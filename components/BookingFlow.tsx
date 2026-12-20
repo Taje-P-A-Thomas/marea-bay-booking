@@ -1,0 +1,167 @@
+'use client'
+
+import Link from 'next/link'
+import { useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { roomBySlug, tourBySlug, type Locale } from '@/lib/catalog'
+import { longDate, money, t } from '@/lib/i18n'
+import { stayQuote, tourQuote } from '@/lib/pricing'
+import Scene from './Scene'
+
+export type BookingParams =
+  | { kind: 'room'; item: string; in: string; out: string; guests: number }
+  | { kind: 'tour'; item: string; date: string; time: string; guests: number }
+
+export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingParams }) {
+  const d = t(locale)
+  const [step, setStep] = useState(0)
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [state, setState] = useState<'idle' | 'sending' | 'sold' | 'error'>('idle')
+  const [done, setDone] = useState<{ ref: string; total: number } | null>(null)
+
+  const room = p.kind === 'room' ? roomBySlug(p.item)! : null
+  const tour = p.kind === 'tour' ? tourBySlug(p.item)! : null
+  const item = (room || tour)!
+  const stay = p.kind === 'room' ? stayQuote(room!.price, p.in, p.out) : null
+  const quote = stay ?? tourQuote(tour!.price, p.guests)
+  const when = p.kind === 'room' ? `${longDate(p.in, locale)} → ${longDate(p.out, locale)}` : `${longDate(p.date, locale)} · ${p.time}`
+  const detailsOk = name.trim().length >= 2 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+
+  async function confirm() {
+    setState('sending')
+    const body =
+      p.kind === 'room'
+        ? { kind: 'room', item: p.item, checkIn: p.in, checkOut: p.out, guests: p.guests, name, email, lang: locale }
+        : { kind: 'tour', item: p.item, date: p.date, time: p.time, guests: p.guests, name, email, lang: locale }
+    try {
+      const r = await fetch('/api/bookings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      if (r.status === 409) return setState('sold')
+      if (!r.ok) return setState('error')
+      const res = await r.json()
+      sessionStorage.setItem('mb-last', JSON.stringify({ ref: res.ref, email }))
+      setDone(res)
+      setState('idle')
+    } catch {
+      setState('error')
+    }
+  }
+
+  if (done) {
+    return (
+      <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="card-shadow mx-auto max-w-xl overflow-hidden rounded-3xl bg-white text-center">
+        <Scene {...item.scene} id="done" className="h-40 w-full" />
+        <div className="p-8">
+          <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', delay: 0.2 }} className="mx-auto -mt-16 grid h-16 w-16 place-items-center rounded-full bg-lagoon text-3xl text-white ring-8 ring-white">
+            ✓
+          </motion.div>
+          <h2 className="mt-4 font-serif text-3xl">{d.book.done}</h2>
+          <p className="mt-2 text-ink/70">
+            {item.name[locale]} · {when}
+          </p>
+          <p className="label mt-6">{d.book.ref}</p>
+          <p className="font-mono text-3xl font-bold tracking-widest text-lagoon">{done.ref}</p>
+          <p className="mt-2 text-sm text-ink/60">{d.book.saved}</p>
+          <p className="mt-4 font-semibold">
+            {d.book.total}: {money(done.total, locale)} · <span className="font-normal text-ink/60">{d.book.payAtHotel}</span>
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link href={`/${locale}/manage`} className="btn btn-coral">{d.book.manage}</Link>
+            <Link href={`/${locale}`} className="btn btn-line">{d.book.home}</Link>
+          </div>
+        </div>
+      </motion.div>
+    )
+  }
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+      <div className="card-shadow rounded-3xl bg-white p-6 sm:p-8">
+        <ol className="mb-8 flex items-center gap-2" aria-label="Steps">
+          {d.book.steps.map((s, i) => (
+            <li key={s} className="flex flex-1 items-center gap-2">
+              <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-bold transition ${i <= step ? 'bg-lagoon text-white' : 'bg-sand text-ink/50'}`}>{i + 1}</span>
+              <span className={`hidden text-sm sm:block ${i === step ? 'font-semibold' : 'text-ink/50'}`}>{s}</span>
+              {i < 2 && <span className={`h-px flex-1 ${i < step ? 'bg-lagoon' : 'bg-ink/10'}`} />}
+            </li>
+          ))}
+        </ol>
+        <AnimatePresence mode="wait">
+          <motion.div key={step} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.25 }}>
+            {step === 0 && (
+              <div>
+                <h2 className="font-serif text-3xl">{item.name[locale]}</h2>
+                <p className="mt-2 text-ink/70">{item.blurb[locale]}</p>
+                <dl className="mt-6 grid grid-cols-2 gap-3 text-sm">
+                  <div className="rounded-2xl bg-sand p-4"><dt className="label">{p.kind === 'room' ? `${d.search.checkIn} → ${d.search.checkOut}` : d.tours.pick}</dt><dd className="font-semibold capitalize">{when}</dd></div>
+                  <div className="rounded-2xl bg-sand p-4"><dt className="label">{d.book.guests}</dt><dd className="font-semibold">{p.guests}</dd></div>
+                </dl>
+                <button className="btn btn-coral mt-8" onClick={() => setStep(1)}>{d.book.continue}</button>
+              </div>
+            )}
+            {step === 1 && (
+              <form onSubmit={(e) => { e.preventDefault(); if (detailsOk) setStep(2) }}>
+                <p className="mb-5 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">{d.book.demo}</p>
+                <label className="block">
+                  <span className="label">{d.book.name}</span>
+                  <input className="field" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" required minLength={2} maxLength={80} placeholder="Alex Sample" />
+                </label>
+                <label className="mt-4 block">
+                  <span className="label">{d.book.email}</span>
+                  <input className="field" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" required maxLength={120} placeholder="alex@example.com" />
+                </label>
+                <div className="mt-8 flex gap-3">
+                  <button type="button" className="btn btn-line" onClick={() => setStep(0)}>{d.book.back}</button>
+                  <button className="btn btn-coral" disabled={!detailsOk}>{d.book.continue}</button>
+                </div>
+              </form>
+            )}
+            {step === 2 && (
+              <div>
+                <h2 className="font-serif text-2xl">{d.book.summary}</h2>
+                <dl className="mt-4 divide-y divide-ink/10 text-sm">
+                  <div className="flex justify-between py-3"><dt className="text-ink/60">{item.name[locale]}</dt><dd className="font-semibold capitalize">{when}</dd></div>
+                  <div className="flex justify-between py-3"><dt className="text-ink/60">{d.book.guests}</dt><dd className="font-semibold">{p.guests}</dd></div>
+                  <div className="flex justify-between py-3"><dt className="text-ink/60">{d.book.name}</dt><dd className="font-semibold">{name}</dd></div>
+                  <div className="flex justify-between py-3"><dt className="text-ink/60">{d.book.email}</dt><dd className="font-semibold">{email}</dd></div>
+                </dl>
+                {state === 'sold' && <p className="mt-4 rounded-2xl bg-coral/10 p-3 text-sm text-coral">{d.book.soldOut}</p>}
+                {state === 'error' && <p className="mt-4 rounded-2xl bg-coral/10 p-3 text-sm text-coral">{d.book.error}</p>}
+                <div className="mt-8 flex gap-3">
+                  <button className="btn btn-line" onClick={() => setStep(1)}>{d.book.back}</button>
+                  <button className="btn btn-coral" onClick={confirm} disabled={state === 'sending' || state === 'sold'}>
+                    {state === 'sending' ? '…' : d.book.confirm}
+                  </button>
+                </div>
+              </div>
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
+      <aside className="card-shadow h-fit overflow-hidden rounded-3xl bg-white lg:sticky lg:top-24">
+        <Scene {...item.scene} id="sum" className="h-36 w-full" label={item.name[locale]} />
+        <div className="p-6 text-sm">
+          <p className="font-serif text-xl">{item.name[locale]}</p>
+          <p className="mt-1 capitalize text-ink/60">{when}</p>
+          <div className="mt-4 space-y-1.5 border-t border-ink/10 pt-4">
+            {stay && (
+              <details className="text-ink/70">
+                <summary className="flex cursor-pointer justify-between"><span>{d.book.nightly}</span><span>{money(quote.subtotal, locale)}</span></summary>
+                <ul className="mt-2 space-y-1 pl-2">
+                  {stay.nights.map((n) => (
+                    <li key={n.date} className="flex justify-between capitalize"><span>{longDate(n.date, locale)}</span><span>{money(n.rate, locale)}</span></li>
+                  ))}
+                </ul>
+              </details>
+            )}
+            {!stay && <p className="flex justify-between"><span>{d.book.subtotal}</span><span>{money(quote.subtotal, locale)}</span></p>}
+            <p className="flex justify-between text-ink/60"><span>{d.book.taxes}</span><span>{money(quote.taxes, locale)}</span></p>
+            <p className="flex justify-between pt-1 text-lg font-semibold"><span>{d.book.total}</span><span>{money(quote.total, locale)}</span></p>
+          </div>
+          <p className="mt-3 text-xs text-ink/50">{d.book.payAtHotel}</p>
+        </div>
+      </aside>
+    </div>
+  )
+}
