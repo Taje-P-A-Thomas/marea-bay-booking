@@ -15,6 +15,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: { default: `Marea Bay — ${d.hero.title}`, template: '%s · Marea Bay' },
     description: d.hero.sub,
+    metadataBase: new URL('https://marea-bay-booking.vercel.app'),
+    openGraph: { title: `Marea Bay — ${d.hero.title}`, description: d.hero.sub, images: ['/og.jpg'], locale: l === 'es' ? 'es_419' : 'en_US', type: 'website' },
+    twitter: { card: 'summary_large_image', images: ['/og.jpg'] },
     alternates: { languages: { en: '/en', es: '/es' } },
   }
 }
@@ -30,15 +33,23 @@ export default async function Layout({ children, params }: { children: React.Rea
       <body className="min-h-screen bg-shell">
         <Header locale={locale} />
         {children}
-        <footer className="mt-20 bg-deep px-5 py-12 text-white/80">
-          <div className="mx-auto flex max-w-6xl flex-col justify-between gap-6 md:flex-row md:items-end">
+        <footer className="mt-20 bg-deep py-12 text-white/80">
+          <div className="mx-auto flex max-w-6xl px-5 flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
               <p className="font-serif text-3xl text-white">
                 Marea <span className="italic text-coral">Bay</span>
               </p>
               <p className="mt-3 max-w-md text-sm">{d.footer.concept}</p>
             </div>
-            <p className="text-sm">{d.footer.built}</p>
+            <div className="text-sm md:text-right">
+              <nav className="mb-3 flex flex-wrap gap-x-5 gap-y-2 md:justify-end" aria-label="Footer">
+                <a href={`/${locale}#rooms`} className="hover:text-white">{d.nav.stay}</a>
+                <a href={`/${locale}#experiences`} className="hover:text-white">{d.nav.experiences}</a>
+                <a href={`/${locale}#faq`} className="hover:text-white">{d.faq.title}</a>
+                <a href={`/${locale}/manage`} className="hover:text-white">{d.nav.manage}</a>
+              </nav>
+              <p>{d.footer.built}</p>
+            </div>
           </div>
         </footer>
       </body>

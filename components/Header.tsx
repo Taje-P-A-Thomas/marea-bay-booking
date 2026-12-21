@@ -28,6 +28,7 @@ export default function Header({ locale }: { locale: Locale }) {
   const links = [
     { href: `/${locale}#rooms`, label: d.nav.stay },
     { href: `/${locale}#experiences`, label: d.nav.experiences },
+    { href: `/${locale}#hotel`, label: d.nav.hotel },
     { href: `/${locale}/manage`, label: d.nav.manage },
   ]
   const light = home && !solid && !open
@@ -57,7 +58,7 @@ export default function Header({ locale }: { locale: Locale }) {
           >
             {other}
           </a>
-          <Link href={`/${locale}#rooms`} className="btn btn-coral hidden !px-4 !py-2 text-sm sm:inline-flex">
+          <Link href={`/${locale}/stay`} className="btn btn-coral hidden !px-4 !py-2 text-sm sm:inline-flex">
             {d.nav.book}
           </Link>
           <button className="grid h-10 w-10 place-items-center md:hidden" aria-label="Menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
@@ -72,6 +73,9 @@ export default function Header({ locale }: { locale: Locale }) {
               {l.label}
             </Link>
           ))}
+          <Link href={`/${locale}/stay`} onClick={() => setOpen(false)} className="btn btn-coral mt-2 w-full">
+            {d.nav.book}
+          </Link>
         </nav>
       )}
     </header>

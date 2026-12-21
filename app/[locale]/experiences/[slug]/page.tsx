@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { tourBySlug, tours } from '@/lib/catalog'
-import { todayAtHotel } from '@/lib/dates'
+import { isISODate, todayAtHotel } from '@/lib/dates'
 import { isLocale, locales, money, t } from '@/lib/i18n'
 import Scene from '@/components/Scene'
 import TourSlots from '@/components/TourSlots'
@@ -18,8 +18,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return x && isLocale(locale) ? { title: x.name[locale], description: x.blurb[locale] } : {}
 }
 
-export default async function TourPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
+export default async function TourPage({ params, searchParams }: { params: Promise<{ locale: string; slug: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
   const { locale, slug } = await params
+  const { from } = await searchParams
   const tour = tourBySlug(slug)
   if (!isLocale(locale) || !tour) notFound()
   const d = t(locale)
@@ -38,7 +39,7 @@ export default async function TourPage({ params }: { params: Promise<{ locale: s
           <li className="rounded-full bg-white px-3 py-1.5 card-shadow">{d.tours.level}: {tour.level[locale]}</li>
         </ul>
         <div className="mt-10">
-          <TourSlots tour={tour} locale={locale} today={todayAtHotel()} />
+          <TourSlots tour={tour} locale={locale} today={todayAtHotel()} start={isISODate(from) ? from : undefined} />
         </div>
       </div>
     </main>

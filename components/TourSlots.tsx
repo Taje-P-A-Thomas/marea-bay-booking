@@ -11,9 +11,9 @@ import { useLive } from '@/lib/useLive'
 
 type Slot = { day: string; time: string; left: number }
 
-export default function TourSlots({ tour, locale, today }: { tour: Tour; locale: Locale; today: string }) {
+export default function TourSlots({ tour, locale, today, start }: { tour: Tour; locale: Locale; today: string; start?: string }) {
   const d = t(locale)
-  const [from, setFrom] = useState(addDays(today, 1))
+  const [from, setFrom] = useState(start && start > addDays(today, 1) && start <= addDays(today, 150) ? start : addDays(today, 1))
   const [sel, setSel] = useState<Slot | null>(null)
   const [guests, setGuests] = useState(2)
   const { data } = useLive<{ slots: Slot[] }>(`/api/availability/tour?slug=${tour.slug}&from=${from}&days=14`)
@@ -29,7 +29,7 @@ export default function TourSlots({ tour, locale, today }: { tour: Tour; locale:
         <div className="mb-4 flex items-center justify-between">
           <h3 className="font-serif text-xl">{d.tours.pick}</h3>
           <div className="flex gap-2">
-            <button className="btn btn-line !h-10 !w-10 !p-0" disabled={from <= addDays(today, 1)} onClick={() => setFrom(addDays(from, -14))} aria-label={d.calendar.prev}>‹</button>
+            <button className="btn btn-line !h-10 !w-10 !p-0" disabled={from <= addDays(today, 1)} onClick={() => setFrom(addDays(from, -14) < addDays(today, 1) ? addDays(today, 1) : addDays(from, -14))} aria-label={d.calendar.prev}>‹</button>
             <button className="btn btn-line !h-10 !w-10 !p-0" disabled={from >= addDays(today, 150)} onClick={() => setFrom(addDays(from, 14))} aria-label={d.calendar.next}>›</button>
           </div>
         </div>

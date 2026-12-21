@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { motion } from 'motion/react'
-import { rooms, type Locale } from '@/lib/catalog'
+import { rooms, tours, type Locale } from '@/lib/catalog'
 import { money, t } from '@/lib/i18n'
 import { stayQuote } from '@/lib/pricing'
 import { useLive } from '@/lib/useLive'
@@ -61,6 +61,29 @@ export default function StayResults({ locale, checkIn, checkOut, guests }: { loc
           )
         })}
       </div>
+
+      <section className="mt-14">
+        <h2 className="font-serif text-3xl">{d.upsell.title}</h2>
+        <p className="mt-1 text-ink/60">{d.upsell.sub}</p>
+        <div className="-mx-3 mt-4 flex snap-x gap-4 overflow-x-auto px-3 pb-8 pt-2 [scrollbar-width:thin]">
+          {tours.map((x, i) => (
+            <motion.div key={x.slug} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 + i * 0.06 }} className="w-64 shrink-0 snap-start">
+              <Link href={`/${locale}/experiences/${x.slug}?from=${checkIn}`} className="card-shadow group block overflow-hidden rounded-3xl bg-white">
+                <div className="overflow-hidden">
+                  <Scene {...x.scene} id={`up-${x.slug}`} className="h-28 w-full transition duration-700 group-hover:scale-105" label={x.name[locale]} />
+                </div>
+                <div className="p-4">
+                  <h3 className="font-serif text-lg leading-tight">{x.name[locale]}</h3>
+                  <p className="mt-1 text-sm text-ink/60">
+                    {d.tours.hours(x.hours)} · {money(x.price, locale)} {d.tours.perPerson}
+                  </p>
+                  <p className="mt-2 text-sm font-semibold text-lagoon">{d.upsell.see} →</p>
+                </div>
+              </Link>
+            </motion.div>
+          ))}
+        </div>
+      </section>
     </div>
   )
 }

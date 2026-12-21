@@ -6,6 +6,8 @@ import { isLocale, money, t } from '@/lib/i18n'
 import Scene from '@/components/Scene'
 import SearchBar from '@/components/SearchBar'
 import Reveal from '@/components/Reveal'
+import TonightStrip from '@/components/TonightStrip'
+import { Amenities, Faq, Stats, Where } from '@/components/HomeExtras'
 
 export const dynamic = 'force-dynamic'
 
@@ -30,6 +32,11 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </Reveal>
         </div>
       </section>
+
+      <div className="px-5">
+        <TonightStrip locale={locale} today={today} />
+      </div>
+      <Stats locale={locale} />
 
       <section id="rooms" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20">
         <Reveal>
@@ -60,20 +67,22 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </div>
       </section>
 
+      <Amenities locale={locale} />
+
       <section id="experiences" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-24">
         <Reveal>
           <h2 className="font-serif text-4xl sm:text-5xl">{d.tours.title}</h2>
           <p className="mt-3 max-w-xl text-ink/70">{d.tours.sub}</p>
         </Reveal>
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
           {tours.map((x, i) => (
             <Reveal key={x.slug} delay={i * 0.06}>
               <Link href={`/${locale}/experiences/${x.slug}`} className="card-shadow group block h-full overflow-hidden rounded-3xl bg-white">
                 <div className="overflow-hidden">
-                  <Scene {...x.scene} id={x.slug} className="h-40 w-full transition duration-700 group-hover:scale-105" label={x.name[locale]} />
+                  <Scene {...x.scene} id={x.slug} className="h-28 w-full transition duration-700 group-hover:scale-105 sm:h-40" label={x.name[locale]} />
                 </div>
-                <div className="p-5">
-                  <h3 className="font-serif text-xl leading-tight">{x.name[locale]}</h3>
+                <div className="p-4 sm:p-5">
+                  <h3 className="font-serif text-lg leading-tight sm:text-xl">{x.name[locale]}</h3>
                   <p className="mt-2 text-sm text-ink/60">
                     {d.tours.hours(x.hours)} · {money(x.price, locale)} {d.tours.perPerson}
                   </p>
@@ -83,6 +92,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           ))}
         </div>
       </section>
+
+      <Where locale={locale} />
+      <Faq locale={locale} />
     </main>
   )
 }

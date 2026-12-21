@@ -5,7 +5,7 @@ export const isLocale = (s: string): s is Locale => (locales as string[]).includ
 
 const en = {
   brand: 'Marea Bay',
-  nav: { stay: 'Stay', experiences: 'Experiences', manage: 'My booking', book: 'Book now' },
+  nav: { stay: 'Stay', experiences: 'Experiences', hotel: 'The hotel', manage: 'My booking', book: 'Book now' },
   hero: {
     eyebrow: 'Boutique hotel · Portland, Jamaica',
     title: 'Where the river meets the reef.',
@@ -25,13 +25,43 @@ const en = {
     invalid: 'Please check your name and email.', missing: 'This booking link is incomplete. Start again from a room or experience.',
   },
   manage: { title: 'My booking', sub: 'Enter your booking reference and the email you booked with.', ref: 'Booking reference', find: 'Find booking', notFound: 'We couldn’t find a booking with those details.', cancel: 'Cancel booking', cancelled: 'This booking is cancelled.', confirmCancel: 'Yes, cancel it', keep: 'Keep it', cancelNote: 'Free cancellation up to the day before arrival.' },
+  tonight: { label: 'Tonight at Marea Bay', free: (n: number) => `${n} rooms free tonight`, full: 'Fully booked tonight', book: 'Book tonight' },
+  stats: [['20', 'rooms on one cove'], ['4', 'guided experiences'], ['2', 'languages, one booking'], ['0', 'double bookings, ever']],
+  amen: {
+    title: 'Everything on the cove', sub: 'Included with every stay, no resort fee.',
+    items: [
+      ['Reef-safe swim cove', 'Calm, clear water a few steps from every room, with free snorkel gear.'],
+      ['Farm-to-table kitchen', 'Breakfast from the hotel garden and fish landed in the bay that morning.'],
+      ['River-stone spa', 'Two open-air treatment rooms beside the Rio Grande.'],
+      ['Fast, quiet Wi-Fi', 'Fibre everywhere, and phone-free hours at the pool if you want them.'],
+      ['Sunset rooftop', 'Rum tastings and live mento music on Friday and Saturday nights.'],
+      ['Airport pickup', 'Shared transfers from Kingston, booked with your stay.'],
+    ],
+  },
+  where: {
+    title: 'Find the cove', sub: 'On the north-east coast of Jamaica, where the Blue Mountains drop into the sea.',
+    pins: [['Marea Bay', 'You are here'], ['Rio Grande', '10 min'], ['Blue Lagoon', '15 min'], ['Port Antonio', '20 min']],
+    sea: 'Caribbean Sea', hills: 'Blue Mountains',
+    note: 'Marea Bay is a fictional hotel. The places nearby are real; travel times are estimates.',
+  },
+  faq: {
+    title: 'Good to know',
+    items: [
+      ['When are check-in and check-out?', 'Check-in is from 3 PM and check-out is by 11 AM. Ask at booking if you need an early room.'],
+      ['Can I cancel?', 'Yes. Cancellation is free up to the day before arrival, under “My booking”.'],
+      ['How is the price worked out?', 'Nightly rates rise 25% from mid-December to mid-April and 15% on Friday and Saturday nights. Taxes of 10% are included in every total.'],
+      ['Are children welcome?', 'Yes. The two-bedroom villa sleeps five and cots are free in every room.'],
+      ['Is this a real hotel?', 'No. Marea Bay is a concept site with sample data. Bookings are real database records, but nothing is charged.'],
+    ],
+  },
+  upsell: { title: 'Make a day of it', sub: 'Guided trips with live seat counts, from the day you arrive.', see: 'See departures' },
   footer: { concept: 'Marea Bay is a fictional hotel. A concept booking site designed and built by Taje Thomas.', built: 'Next.js · PostgreSQL (Neon) · Vercel' },
   langName: 'English',
 }
 
 const es: typeof en = {
   brand: 'Marea Bay',
-  nav: { stay: 'Hospedaje', experiences: 'Experiencias', manage: 'Mi reserva', book: 'Reservar' },
+  nav: { stay: 'Hospedaje', experiences: 'Experiencias', hotel: 'El hotel', manage: 'Mi reserva', book: 'Reservar' },
   hero: {
     eyebrow: 'Hotel boutique · Portland, Jamaica',
     title: 'Donde el río se encuentra con el arrecife.',
@@ -51,6 +81,36 @@ const es: typeof en = {
     invalid: 'Revisa tu nombre y correo.', missing: 'Este enlace de reserva está incompleto. Empieza de nuevo desde una habitación o experiencia.',
   },
   manage: { title: 'Mi reserva', sub: 'Ingresa tu código de reserva y el correo con el que reservaste.', ref: 'Código de reserva', find: 'Buscar reserva', notFound: 'No encontramos una reserva con esos datos.', cancel: 'Cancelar reserva', cancelled: 'Esta reserva está cancelada.', confirmCancel: 'Sí, cancelarla', keep: 'Mantenerla', cancelNote: 'Cancelación gratuita hasta el día anterior a la llegada.' },
+  tonight: { label: 'Esta noche en Marea Bay', free: (n: number) => `${n} habitaciones libres esta noche`, full: 'Completo esta noche', book: 'Reservar esta noche' },
+  stats: [['20', 'habitaciones en una cala'], ['4', 'experiencias guiadas'], ['2', 'idiomas, una reserva'], ['0', 'reservas dobles, nunca']],
+  amen: {
+    title: 'Todo en la cala', sub: 'Incluido en cada estadía, sin cargo de resort.',
+    items: [
+      ['Cala para nadar', 'Agua tranquila y clara a pocos pasos de cada habitación, con equipo de snorkel gratis.'],
+      ['Cocina de la granja a la mesa', 'Desayuno del huerto del hotel y pescado de la bahía de esa misma mañana.'],
+      ['Spa de piedra de río', 'Dos salas de tratamiento al aire libre junto al Río Grande.'],
+      ['Wi-Fi rápido y tranquilo', 'Fibra en todas partes y horas sin teléfono en la piscina si las quieres.'],
+      ['Azotea al atardecer', 'Catas de ron y música mento en vivo los viernes y sábados.'],
+      ['Traslado del aeropuerto', 'Traslados compartidos desde Kingston, reservados con tu estadía.'],
+    ],
+  },
+  where: {
+    title: 'Encuentra la cala', sub: 'En la costa noreste de Jamaica, donde las Montañas Azules caen al mar.',
+    pins: [['Marea Bay', 'Estás aquí'], ['Río Grande', '10 min'], ['Laguna Azul', '15 min'], ['Port Antonio', '20 min']],
+    sea: 'Mar Caribe', hills: 'Montañas Azules',
+    note: 'Marea Bay es un hotel ficticio. Los lugares cercanos son reales; los tiempos de viaje son aproximados.',
+  },
+  faq: {
+    title: 'Bueno saber',
+    items: [
+      ['¿A qué hora es la llegada y la salida?', 'La llegada es desde las 3 PM y la salida antes de las 11 AM. Pregunta al reservar si necesitas la habitación antes.'],
+      ['¿Puedo cancelar?', 'Sí. La cancelación es gratuita hasta el día anterior a la llegada, en “Mi reserva”.'],
+      ['¿Cómo se calcula el precio?', 'Las tarifas suben un 25% de mediados de diciembre a mediados de abril y un 15% las noches de viernes y sábado. El 10% de impuestos está incluido en cada total.'],
+      ['¿Se admiten niños?', 'Sí. La villa de dos habitaciones es para cinco personas y las cunas son gratis en todas las habitaciones.'],
+      ['¿Es un hotel real?', 'No. Marea Bay es un sitio conceptual con datos de ejemplo. Las reservas son registros reales en la base de datos, pero no se cobra nada.'],
+    ],
+  },
+  upsell: { title: 'Aprovecha el día', sub: 'Excursiones guiadas con cupos en vivo, desde el día que llegas.', see: 'Ver salidas' },
   footer: { concept: 'Marea Bay es un hotel ficticio. Un sitio de reservas conceptual diseñado y desarrollado por Taje Thomas.', built: 'Next.js · PostgreSQL (Neon) · Vercel' },
   langName: 'Español',
 }

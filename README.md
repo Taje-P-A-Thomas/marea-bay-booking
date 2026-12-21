@@ -10,6 +10,9 @@
 - **A three-step booking flow** (trip → guest details → review) with animated steps, server-side validation and a booking reference.
 - **Manage booking.** Look up a booking by reference and email, and cancel it (free until the day before arrival).
 - **English and Spanish.** Every page lives under `/en` or `/es`; the first visit picks the language from the browser, the switch remembers the choice, and dates and money are formatted for each language.
+- **Tonight at a glance.** The home page shows how many rooms are free tonight, live, with one tap to book any of them for tonight.
+- **Trips with your stay.** The stay results suggest the guided experiences, and each one opens on your arrival date with live seat counts.
+- **The whole hotel.** Amenities, an illustrated coast map with nearby places, and a "Good to know" section with check-in times, cancellation and how prices are worked out, all in both languages.
 - **Illustrated, not stock.** Each room and tour has its own animated SVG seascape, drawn in code.
 - **Lived-in demo data.** On first start the app creates its table and fills the coming months with sample bookings (and keeps topping them up), so the calendars look like a working hotel.
 
