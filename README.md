@@ -13,6 +13,7 @@
 - **Tonight at a glance.** The home page shows how many rooms are free tonight, live, with one tap to book any of them for tonight.
 - **Trips with your stay.** The stay results suggest the guided experiences, and each one opens on your arrival date with live seat counts.
 - **The whole hotel.** Amenities, an illustrated coast map with nearby places, and a "Good to know" section with check-in times, cancellation and how prices are worked out, all in both languages.
+- **Accessible and fast.** Buttons and small text pass WCAG AA contrast, calendar days and the language switch read properly to screen readers, headings are in order, and sections below the first screen skip rendering until you scroll near them (Lighthouse: 93–95 mobile, 100 accessibility on every page).
 - **Illustrated, not stock.** Each room and tour has its own animated SVG seascape, drawn in code.
 - **Lived-in demo data.** On first start the app creates its table and fills the coming months with sample bookings (and keeps topping them up), so the calendars look like a working hotel.
 

@@ -61,9 +61,9 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
           </p>
           <p className="label mt-6">{d.book.ref}</p>
           <p className="font-mono text-3xl font-bold tracking-widest text-lagoon">{done.ref}</p>
-          <p className="mt-2 text-sm text-ink/60">{d.book.saved}</p>
+          <p className="mt-2 text-sm text-ink/70">{d.book.saved}</p>
           <p className="mt-4 font-semibold">
-            {d.book.total}: {money(done.total, locale)} · <span className="font-normal text-ink/60">{d.book.payAtHotel}</span>
+            {d.book.total}: {money(done.total, locale)} · <span className="font-normal text-ink/70">{d.book.payAtHotel}</span>
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link href={`/${locale}/manage`} className="btn btn-coral">{d.book.manage}</Link>
@@ -80,8 +80,8 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
         <ol className="mb-8 flex items-center gap-2" aria-label="Steps">
           {d.book.steps.map((s, i) => (
             <li key={s} className="flex flex-1 items-center gap-2">
-              <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-bold transition ${i <= step ? 'bg-lagoon text-white' : 'bg-sand text-ink/50'}`}>{i + 1}</span>
-              <span className={`hidden text-sm sm:block ${i === step ? 'font-semibold' : 'text-ink/50'}`}>{s}</span>
+              <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-bold transition ${i <= step ? 'bg-lagoon text-white' : 'bg-sand text-ink/70'}`}>{i + 1}</span>
+              <span className={`hidden text-sm sm:block ${i === step ? 'font-semibold' : 'text-ink/70'}`}>{s}</span>
               {i < 2 && <span className={`h-px flex-1 ${i < step ? 'bg-lagoon' : 'bg-ink/10'}`} />}
             </li>
           ))}
@@ -120,13 +120,13 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
               <div>
                 <h2 className="font-serif text-2xl">{d.book.summary}</h2>
                 <dl className="mt-4 divide-y divide-ink/10 text-sm">
-                  <div className="flex justify-between py-3"><dt className="text-ink/60">{item.name[locale]}</dt><dd className="font-semibold capitalize">{when}</dd></div>
-                  <div className="flex justify-between py-3"><dt className="text-ink/60">{d.book.guests}</dt><dd className="font-semibold">{p.guests}</dd></div>
-                  <div className="flex justify-between py-3"><dt className="text-ink/60">{d.book.name}</dt><dd className="font-semibold">{name}</dd></div>
-                  <div className="flex justify-between py-3"><dt className="text-ink/60">{d.book.email}</dt><dd className="font-semibold">{email}</dd></div>
+                  <div className="flex justify-between py-3"><dt className="text-ink/70">{item.name[locale]}</dt><dd className="font-semibold capitalize">{when}</dd></div>
+                  <div className="flex justify-between py-3"><dt className="text-ink/70">{d.book.guests}</dt><dd className="font-semibold">{p.guests}</dd></div>
+                  <div className="flex justify-between py-3"><dt className="text-ink/70">{d.book.name}</dt><dd className="font-semibold">{name}</dd></div>
+                  <div className="flex justify-between py-3"><dt className="text-ink/70">{d.book.email}</dt><dd className="font-semibold">{email}</dd></div>
                 </dl>
-                {state === 'sold' && <p className="mt-4 rounded-2xl bg-coral/10 p-3 text-sm text-coral">{d.book.soldOut}</p>}
-                {state === 'error' && <p className="mt-4 rounded-2xl bg-coral/10 p-3 text-sm text-coral">{d.book.error}</p>}
+                {state === 'sold' && <p className="mt-4 rounded-2xl bg-coral/10 p-3 text-sm text-coral-deep">{d.book.soldOut}</p>}
+                {state === 'error' && <p className="mt-4 rounded-2xl bg-coral/10 p-3 text-sm text-coral-deep">{d.book.error}</p>}
                 <div className="mt-8 flex gap-3">
                   <button className="btn btn-line" onClick={() => setStep(1)}>{d.book.back}</button>
                   <button className="btn btn-coral" onClick={confirm} disabled={state === 'sending' || state === 'sold'}>
@@ -143,7 +143,7 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
         <Scene {...item.scene} id="sum" className="h-36 w-full" label={item.name[locale]} />
         <div className="p-6 text-sm">
           <p className="font-serif text-xl">{item.name[locale]}</p>
-          <p className="mt-1 capitalize text-ink/60">{when}</p>
+          <p className="mt-1 capitalize text-ink/70">{when}</p>
           <div className="mt-4 space-y-1.5 border-t border-ink/10 pt-4">
             {stay && (
               <details className="text-ink/70">
@@ -156,10 +156,10 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
               </details>
             )}
             {!stay && <p className="flex justify-between"><span>{d.book.subtotal}</span><span>{money(quote.subtotal, locale)}</span></p>}
-            <p className="flex justify-between text-ink/60"><span>{d.book.taxes}</span><span>{money(quote.taxes, locale)}</span></p>
+            <p className="flex justify-between text-ink/70"><span>{d.book.taxes}</span><span>{money(quote.taxes, locale)}</span></p>
             <p className="flex justify-between pt-1 text-lg font-semibold"><span>{d.book.total}</span><span>{money(quote.total, locale)}</span></p>
           </div>
-          <p className="mt-3 text-xs text-ink/50">{d.book.payAtHotel}</p>
+          <p className="mt-3 text-xs text-ink/70">{d.book.payAtHotel}</p>
         </div>
       </aside>
     </div>

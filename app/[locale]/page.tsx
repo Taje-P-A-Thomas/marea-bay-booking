@@ -38,7 +38,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       </div>
       <Stats locale={locale} />
 
-      <section id="rooms" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20">
+      <section id="rooms" className="cv-auto mx-auto max-w-6xl scroll-mt-20 px-5 pt-20">
         <Reveal>
           <h2 className="font-serif text-4xl sm:text-5xl">{d.rooms.title}</h2>
           <p className="mt-3 max-w-xl text-ink/70">{d.rooms.sub}</p>
@@ -53,11 +53,11 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                 <div className="flex items-end justify-between gap-4 p-5">
                   <div>
                     <h3 className="font-serif text-2xl">{r.name[locale]}</h3>
-                    <p className="mt-1 text-sm text-ink/60">
+                    <p className="mt-1 text-sm text-ink/70">
                       {d.rooms.upTo(r.guests)} · {r.size} {d.rooms.size}
                     </p>
                   </div>
-                  <p className="shrink-0 text-right text-sm text-ink/60">
+                  <p className="shrink-0 text-right text-sm text-ink/70">
                     {d.rooms.from} <span className="block font-serif text-2xl text-ink">{money(r.price, locale)}</span>/ {d.rooms.night}
                   </p>
                 </div>
@@ -69,7 +69,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
       <Amenities locale={locale} />
 
-      <section id="experiences" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-24">
+      <section id="experiences" className="cv-auto mx-auto max-w-6xl scroll-mt-20 px-5 pt-24">
         <Reveal>
           <h2 className="font-serif text-4xl sm:text-5xl">{d.tours.title}</h2>
           <p className="mt-3 max-w-xl text-ink/70">{d.tours.sub}</p>
@@ -83,7 +83,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                 </div>
                 <div className="p-4 sm:p-5">
                   <h3 className="font-serif text-lg leading-tight sm:text-xl">{x.name[locale]}</h3>
-                  <p className="mt-2 text-sm text-ink/60">
+                  <p className="mt-2 text-sm text-ink/70">
                     {d.tours.hours(x.hours)} · {money(x.price, locale)} {d.tours.perPerson}
                   </p>
                 </div>

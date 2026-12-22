@@ -62,7 +62,7 @@ export default function RoomCalendar({ room, locale, today }: { room: Room; loca
     return (
       <div>
         <p className="mb-3 text-center font-serif text-lg first-letter:uppercase">{monthLabel(m)}</p>
-        <div className="grid grid-cols-7 gap-1 text-center text-xs text-ink/50">
+        <div className="grid grid-cols-7 gap-1 text-center text-xs text-ink/70">
           {weekdays.map((w, i) => (
             <span key={i}>{w}</span>
           ))}
@@ -85,13 +85,13 @@ export default function RoomCalendar({ room, locale, today }: { room: Room; loca
                 disabled={disabled}
                 onClick={() => pick(day)}
                 aria-pressed={!!edge}
-                aria-label={`${longDate(day, locale)}: ${d.rooms.left(left)}`}
                 className={`relative flex aspect-square flex-col items-center justify-center rounded-xl text-sm transition ${
                   edge ? 'bg-lagoon text-white shadow' : inRange ? 'bg-lagoon/15' : past ? 'text-ink/25' : full ? 'text-ink/30 line-through' : 'hover:bg-sand'
                 }`}
               >
                 <span className="font-semibold">{Number(day.slice(8))}</span>
-                {!past && !full && <span className={`text-[10px] leading-none ${edge ? 'text-white/80' : 'text-ink/50'}`}>${nightlyRate(room.price, day)}</span>}
+                <span className="sr-only">{`${longDate(day, locale)}: ${d.rooms.left(left)}`}</span>
+                {!past && !full && <span className={`text-[10px] leading-none ${edge ? 'text-white/90' : 'text-ink/70'}`}>${nightlyRate(room.price, day)}</span>}
                 {!past && (
                   <span className={`absolute right-1 top-1 h-1.5 w-1.5 rounded-full ${full ? 'bg-ink/20' : low ? 'bg-coral' : 'bg-emerald-500'}`} />
                 )}
@@ -121,7 +121,7 @@ export default function RoomCalendar({ room, locale, today }: { room: Room; loca
           {data ? renderMonth(month, data.days) : <div className="aspect-square animate-pulse rounded-2xl bg-sand" />}
           <div className="hidden md:block">{next.data ? renderMonth(shiftMonth(month, 1), next.data.days) : <div className="aspect-square animate-pulse rounded-2xl bg-sand" />}</div>
         </div>
-        <div className="mt-5 flex flex-wrap items-center gap-4 text-xs text-ink/60">
+        <div className="mt-5 flex flex-wrap items-center gap-4 text-xs text-ink/70">
           <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-500" />{d.calendar.legend.free}</span>
           <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-coral" />{d.calendar.legend.low}</span>
           <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-ink/20" />{d.calendar.legend.full}</span>
@@ -131,7 +131,7 @@ export default function RoomCalendar({ room, locale, today }: { room: Room; loca
 
       <aside className="card-shadow h-fit rounded-3xl bg-white p-6 lg:sticky lg:top-24">
         <p className="font-serif text-3xl">
-          {money(room.price, locale)} <span className="font-sans text-base text-ink/50">/ {d.rooms.night}</span>
+          {money(room.price, locale)} <span className="font-sans text-base text-ink/70">/ {d.rooms.night}</span>
         </p>
         <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
           <div className="rounded-2xl bg-sand p-3">
@@ -156,13 +156,13 @@ export default function RoomCalendar({ room, locale, today }: { room: Room; loca
             <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
               <div className="mt-5 space-y-1.5 border-t border-ink/10 pt-4 text-sm">
                 <p className="flex justify-between"><span>{d.search.nights(quote.nights.length)}</span><span>{money(quote.subtotal, locale)}</span></p>
-                <p className="flex justify-between text-ink/60"><span>{d.book.taxes}</span><span>{money(quote.taxes, locale)}</span></p>
+                <p className="flex justify-between text-ink/70"><span>{d.book.taxes}</span><span>{money(quote.taxes, locale)}</span></p>
                 <p className="flex justify-between pt-1 text-lg font-semibold"><span>{d.book.total}</span><span>{money(quote.total, locale)}</span></p>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
-        {checkIn && checkOut && !rangeOk && <p className="mt-3 text-sm text-coral">{d.book.soldOut}</p>}
+        {checkIn && checkOut && !rangeOk && <p className="mt-3 text-sm text-coral-deep">{d.book.soldOut}</p>}
         <Link
           href={rangeOk ? `/${locale}/book?kind=room&item=${room.slug}&in=${checkIn}&out=${checkOut}&guests=${guests}` : '#'}
           aria-disabled={!rangeOk}
@@ -170,7 +170,7 @@ export default function RoomCalendar({ room, locale, today }: { room: Room; loca
         >
           {d.nav.book}
         </Link>
-        <p className="mt-3 text-center text-xs text-ink/50">{d.book.payAtHotel}</p>
+        <p className="mt-3 text-center text-xs text-ink/70">{d.book.payAtHotel}</p>
       </aside>
     </div>
   )

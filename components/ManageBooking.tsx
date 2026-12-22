@@ -58,7 +58,7 @@ export default function ManageBooking({ locale }: { locale: Locale }) {
           <input className="field" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </label>
         <button className="btn btn-coral">{d.manage.find}</button>
-        {err && <p className="text-sm text-coral">{err}</p>}
+        {err && <p className="text-sm text-coral-deep">{err}</p>}
       </form>
       {b && item && (
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="card-shadow mt-6 rounded-3xl bg-white p-6">
@@ -66,15 +66,15 @@ export default function ManageBooking({ locale }: { locale: Locale }) {
             <div>
               <p className="font-mono text-sm font-bold text-lagoon">{b.ref}</p>
               <h2 className="mt-1 font-serif text-2xl">{item.name[locale]}</h2>
-              <p className="capitalize text-ink/60">{when}</p>
+              <p className="capitalize text-ink/70">{when}</p>
               <p className="mt-2 text-sm">
                 {b.guests} {d.book.guests.toLowerCase()} · {money(b.total, locale)}
               </p>
             </div>
-            <span className={`rounded-full px-3 py-1 text-xs font-bold uppercase ${b.status === 'confirmed' ? 'bg-emerald-100 text-emerald-800' : 'bg-ink/10 text-ink/60'}`}>{b.status === 'confirmed' ? (locale === 'es' ? '✓ Confirmada' : '✓ Confirmed') : locale === 'es' ? '× Cancelada' : '× Cancelled'}</span>
+            <span className={`rounded-full px-3 py-1 text-xs font-bold uppercase ${b.status === 'confirmed' ? 'bg-emerald-100 text-emerald-800' : 'bg-ink/10 text-ink/70'}`}>{b.status === 'confirmed' ? (locale === 'es' ? '✓ Confirmada' : '✓ Confirmed') : locale === 'es' ? '× Cancelada' : '× Cancelled'}</span>
           </div>
           {b.status === 'cancelled' ? (
-            <p className="mt-4 text-sm text-ink/60">{d.manage.cancelled}</p>
+            <p className="mt-4 text-sm text-ink/70">{d.manage.cancelled}</p>
           ) : asking ? (
             <div className="mt-5 flex gap-3">
               <button className="btn btn-coral" onClick={cancel}>{d.manage.confirmCancel}</button>
@@ -83,7 +83,7 @@ export default function ManageBooking({ locale }: { locale: Locale }) {
           ) : (
             <div className="mt-5">
               <button className="btn btn-line" onClick={() => setAsking(true)}>{d.manage.cancel}</button>
-              <p className="mt-2 text-xs text-ink/50">{d.manage.cancelNote}</p>
+              <p className="mt-2 text-xs text-ink/70">{d.manage.cancelNote}</p>
             </div>
           )}
         </motion.div>

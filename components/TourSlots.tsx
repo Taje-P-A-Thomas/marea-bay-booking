@@ -27,7 +27,7 @@ export default function TourSlots({ tour, locale, today, start }: { tour: Tour; 
     <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
       <div className="card-shadow rounded-3xl bg-white p-5 sm:p-6">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="font-serif text-xl">{d.tours.pick}</h3>
+          <h2 className="font-serif text-xl">{d.tours.pick}</h2>
           <div className="flex gap-2">
             <button className="btn btn-line !h-10 !w-10 !p-0" disabled={from <= addDays(today, 1)} onClick={() => setFrom(addDays(from, -14) < addDays(today, 1) ? addDays(today, 1) : addDays(from, -14))} aria-label={d.calendar.prev}>‹</button>
             <button className="btn btn-line !h-10 !w-10 !p-0" disabled={from >= addDays(today, 150)} onClick={() => setFrom(addDays(from, 14))} aria-label={d.calendar.next}>›</button>
@@ -51,7 +51,7 @@ export default function TourSlots({ tour, locale, today, start }: { tour: Tour; 
                       className={`rounded-xl px-3 py-2 text-left text-sm transition ${active ? 'bg-lagoon text-white' : s.left === 0 ? 'bg-white/50 text-ink/30' : 'bg-white hover:ring-2 hover:ring-lagoon/40'}`}
                     >
                       <span className="block font-semibold">{s.time}</span>
-                      <span className={`block text-xs ${active ? 'text-white/80' : s.left <= 3 && s.left > 0 ? 'text-coral' : 'text-ink/50'}`}>{d.tours.seatsLeft(s.left)}</span>
+                      <span className={`block text-xs ${active ? 'text-white/80' : s.left <= 3 && s.left > 0 ? 'text-coral-deep' : 'text-ink/70'}`}>{d.tours.seatsLeft(s.left)}</span>
                     </button>
                   )
                 })}
@@ -62,7 +62,7 @@ export default function TourSlots({ tour, locale, today, start }: { tour: Tour; 
       </div>
       <aside className="card-shadow h-fit rounded-3xl bg-white p-6 lg:sticky lg:top-24">
         <p className="font-serif text-3xl">
-          {money(tour.price, locale)} <span className="font-sans text-base text-ink/50">{d.tours.perPerson}</span>
+          {money(tour.price, locale)} <span className="font-sans text-base text-ink/70">{d.tours.perPerson}</span>
         </p>
         <div className="mt-4 rounded-2xl bg-sand p-3 text-sm">
           <p className="label">{d.tours.pick}</p>
@@ -78,10 +78,10 @@ export default function TourSlots({ tour, locale, today, start }: { tour: Tour; 
         </div>
         <div className="mt-5 space-y-1.5 border-t border-ink/10 pt-4 text-sm">
           <p className="flex justify-between"><span>{guests} × {money(tour.price, locale)}</span><span>{money(q.subtotal, locale)}</span></p>
-          <p className="flex justify-between text-ink/60"><span>{d.book.taxes}</span><span>{money(q.taxes, locale)}</span></p>
+          <p className="flex justify-between text-ink/70"><span>{d.book.taxes}</span><span>{money(q.taxes, locale)}</span></p>
           <p className="flex justify-between pt-1 text-lg font-semibold"><span>{d.book.total}</span><span>{money(q.total, locale)}</span></p>
         </div>
-        {sel && live && !fits && <p className="mt-3 text-sm text-coral">{d.tours.seatsLeft(live.left)}</p>}
+        {sel && live && !fits && <p className="mt-3 text-sm text-coral-deep">{d.tours.seatsLeft(live.left)}</p>}
         <Link
           href={sel && fits ? `/${locale}/book?kind=tour&item=${tour.slug}&date=${sel.day}&time=${sel.time}&guests=${guests}` : '#'}
           aria-disabled={!fits}
@@ -89,7 +89,7 @@ export default function TourSlots({ tour, locale, today, start }: { tour: Tour; 
         >
           {d.nav.book}
         </Link>
-        <p className="mt-3 text-center text-xs text-ink/50">{d.book.payAtHotel}</p>
+        <p className="mt-3 text-center text-xs text-ink/70">{d.book.payAtHotel}</p>
       </aside>
     </div>
   )

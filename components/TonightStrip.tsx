@@ -39,9 +39,9 @@ export default function TonightStrip({ locale, today }: { locale: Locale; today:
                   title={off ? undefined : d.tonight.book}
                 >
                   <span className="block font-semibold leading-tight">{r.name[locale]}</span>
-                  <span className={`text-xs ${off ? 'text-ink/50' : (left ?? 9) <= 2 ? 'text-coral' : 'text-lagoon'}`}>
+                  <span className={`text-xs ${off ? 'text-ink/70' : (left ?? 9) <= 2 ? 'text-coral-deep' : 'text-lagoon'}`}>
                     {left === undefined ? '…' : d.rooms.left(left)}
-                    {!off && left !== undefined && <span className="text-ink/50"> · {money(nightlyRate(r.price, today), locale)}</span>}
+                    {!off && left !== undefined && <span className="text-ink/70"> · {money(nightlyRate(r.price, today), locale)}</span>}
                   </span>
                 </Link>
               </li>

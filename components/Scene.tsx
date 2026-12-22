@@ -18,7 +18,7 @@ function Palm({ x, s, flip }: { x: number; s: number; flip?: boolean }) {
 export default function Scene({ sky, sea, sun, palms, id, className, label }: SceneProps) {
   const positions = [40, 520, 120, 460, 250, 580, 330]
   return (
-    <svg viewBox="0 0 640 360" className={className} role="img" aria-label={label || ''} preserveAspectRatio="xMidYMid slice">
+    <svg viewBox="0 0 640 360" className={className} {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })} preserveAspectRatio="xMidYMid slice">
       <defs>
         <linearGradient id={`sky-${id}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={sky[1]} />

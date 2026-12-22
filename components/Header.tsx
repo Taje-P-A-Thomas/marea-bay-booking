@@ -34,10 +34,10 @@ export default function Header({ locale }: { locale: Locale }) {
   const light = home && !solid && !open
 
   return (
-    <header className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${light ? 'text-white' : 'bg-shell/90 text-ink shadow-sm backdrop-blur'}`}>
+    <header className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${light ? 'bg-gradient-to-b from-deep/60 to-transparent text-white' : 'bg-shell/90 text-ink shadow-sm backdrop-blur'}`}>
       <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
         <Link href={`/${locale}`} className="font-serif text-2xl font-semibold tracking-tight">
-          Marea <span className="italic text-coral">Bay</span>
+          Marea <span className={`italic ${light ? 'text-coral' : 'text-coral-deep'}`}>Bay</span>
         </Link>
         <nav className="hidden items-center gap-7 text-sm font-medium md:flex" aria-label="Main">
           {links.map((l) => (
@@ -54,9 +54,9 @@ export default function Header({ locale }: { locale: Locale }) {
             }}
             className={`rounded-full border px-3 py-1.5 text-xs font-bold uppercase tracking-wider ${light ? 'border-white/50' : 'border-ink/20'}`}
             hrefLang={other}
-            aria-label={other === 'es' ? 'Ver en español' : 'View in English'}
           >
             {other}
+            <span className="sr-only">{other === 'es' ? ' · Ver en español' : ' · View in English'}</span>
           </a>
           <Link href={`/${locale}/stay`} className="btn btn-coral hidden !px-4 !py-2 text-sm sm:inline-flex">
             {d.nav.book}

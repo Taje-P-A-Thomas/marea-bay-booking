@@ -23,7 +23,7 @@ export default async function Stay({ params, searchParams }: { params: Promise<{
   return (
     <main className="mx-auto max-w-6xl px-5 pt-28">
       <h1 className="font-serif text-4xl sm:text-5xl">{d.results.title}</h1>
-      <p className="mt-2 capitalize text-ink/60">
+      <p className="mt-2 capitalize text-ink/70">
         {longDate(checkIn, locale)} → {longDate(checkOut, locale)} · {d.search.nights(nightsBetween(checkIn, checkOut))} · {guests} {d.search.guests.toLowerCase()}
       </p>
       <div className="my-8">

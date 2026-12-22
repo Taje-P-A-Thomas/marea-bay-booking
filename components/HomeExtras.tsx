@@ -25,7 +25,7 @@ export function Stats({ locale }: { locale: Locale }) {
         {d.stats.map(([n, l], i) => (
           <Reveal key={l} delay={i * 0.06}>
             <p className="font-serif text-5xl text-lagoon sm:text-6xl">{n}</p>
-            <p className="mt-1 text-sm text-ink/60">{l}</p>
+            <p className="mt-1 text-sm text-ink/70">{l}</p>
           </Reveal>
         ))}
       </div>
@@ -36,7 +36,7 @@ export function Stats({ locale }: { locale: Locale }) {
 export function Amenities({ locale }: { locale: Locale }) {
   const d = t(locale)
   return (
-    <section id="hotel" className="mt-24 scroll-mt-20 bg-sand py-20">
+    <section id="hotel" className="cv-auto mt-24 scroll-mt-20 bg-sand py-20">
       <div className="mx-auto max-w-6xl px-5">
         <Reveal>
           <h2 className="font-serif text-4xl sm:text-5xl">{d.amen.title}</h2>
@@ -73,7 +73,7 @@ const pinPos = [
 export function Where({ locale }: { locale: Locale }) {
   const d = t(locale)
   return (
-    <section id="where" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-24">
+    <section id="where" className="cv-auto mx-auto max-w-6xl scroll-mt-20 px-5 pt-24">
       <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.4fr]">
         <Reveal>
           <h2 className="font-serif text-4xl sm:text-5xl">{d.where.title}</h2>
@@ -85,11 +85,11 @@ export function Where({ locale }: { locale: Locale }) {
                   <span className={`grid h-7 w-7 place-items-center rounded-full text-xs font-bold text-white ${i === 0 ? 'bg-coral' : 'bg-lagoon'}`}>{i === 0 ? '★' : i}</span>
                   {name}
                 </span>
-                <span className="text-sm text-ink/60">{time}</span>
+                <span className="text-sm text-ink/70">{time}</span>
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-xs text-ink/50">{d.where.note}</p>
+          <p className="mt-4 text-xs text-ink/70">{d.where.note}</p>
         </Reveal>
         <Reveal delay={0.1}>
           <svg viewBox="0 0 800 420" className="card-shadow w-full rounded-3xl bg-[#cfeee9]" role="img" aria-label={d.where.title}>
@@ -128,7 +128,7 @@ export function Where({ locale }: { locale: Locale }) {
 export function Faq({ locale }: { locale: Locale }) {
   const d = t(locale)
   return (
-    <section id="faq" className="mx-auto max-w-3xl scroll-mt-20 px-5 pt-24">
+    <section id="faq" className="cv-auto mx-auto max-w-3xl scroll-mt-20 px-5 pt-24">
       <Reveal>
         <h2 className="text-center font-serif text-4xl sm:text-5xl">{d.faq.title}</h2>
       </Reveal>
