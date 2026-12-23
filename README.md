@@ -2,6 +2,8 @@
 
 **Marea Bay** is a fictional boutique hotel on Jamaica's north-east coast. This is a concept booking site built by **Taje Thomas** to show a real booking engine with custom code: live availability, a guarded booking flow and full English/Spanish support. No real payment is taken: guests pay at the hotel, or, once connected, pay up front through PayPal's test sandbox.
 
+**Live demo:** https://marea-bay-booking.vercel.app
+
 ## What it shows
 
 - **Live availability from the database.** Room calendars show rooms left and the nightly price for every date; tour pages show seats left per departure. Both refresh every 15 seconds while the page is open.
