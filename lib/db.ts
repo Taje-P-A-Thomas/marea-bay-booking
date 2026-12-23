@@ -113,6 +113,10 @@ export function ready() {
           );
           create index if not exists bookings_room_idx on bookings (item, check_in, check_out) where kind = 'room' and status = 'confirmed';
           create index if not exists bookings_tour_idx on bookings (item, tour_date, tour_time) where kind = 'tour' and status = 'confirmed';
+          -- Optional PayPal (sandbox) payment. Older rows keep the defaults: pay at the hotel.
+          alter table bookings add column if not exists paid boolean not null default false;
+          alter table bookings add column if not exists paypal_order_id text;
+          create unique index if not exists bookings_paypal_idx on bookings (paypal_order_id) where paypal_order_id is not null;
         `)
         // Keep demo occupancy rolling forward so the calendar always looks lived-in.
         const today = todayAtHotel()
@@ -190,15 +194,24 @@ function newRef() {
 
 export class SoldOut extends Error {}
 
-export type NewBooking =
+// paypalOrderId is set only when the guest paid up front with PayPal (sandbox).
+export type NewBooking = (
   | { kind: 'room'; item: string; checkIn: string; checkOut: string; guests: number; name: string; email: string; lang: string }
   | { kind: 'tour'; item: string; date: string; time: string; guests: number; name: string; email: string; lang: string }
+) & { paypalOrderId?: string | null }
 
 // Books atomically: an advisory lock per room type (or tour departure) means two
 // people can't both take the last room, even if they press Confirm together.
 export async function createBooking(b: NewBooking) {
   await ready()
+  const paid = Boolean(b.paypalOrderId)
   return tx(async (c) => {
+    if (b.paypalOrderId) {
+      // A PayPal order pays for one booking only; a retry returns the booking it already made.
+      await c.query(`select pg_advisory_xact_lock(hashtext($1))`, ['paypal:' + b.paypalOrderId])
+      const { rows } = await c.query(`select ref, total from bookings where paypal_order_id = $1`, [b.paypalOrderId])
+      if (rows[0]) return { ref: rows[0].ref as string, total: rows[0].total as number, paid, paypalOrderId: b.paypalOrderId }
+    }
     if (b.kind === 'room') {
       const room = roomBySlug(b.item)!
       await c.query(`select pg_advisory_xact_lock(hashtext($1))`, ['room:' + b.item])
@@ -213,10 +226,10 @@ export async function createBooking(b: NewBooking) {
       const total = stayQuote(room.price, b.checkIn, b.checkOut).total
       const ref = newRef()
       await c.query(
-        `insert into bookings (ref, kind, item, check_in, check_out, guests, name, email, lang, total) values ($1,'room',$2,$3,$4,$5,$6,$7,$8,$9)`,
-        [ref, b.item, b.checkIn, b.checkOut, b.guests, b.name, b.email, b.lang, total],
+        `insert into bookings (ref, kind, item, check_in, check_out, guests, name, email, lang, total, paid, paypal_order_id) values ($1,'room',$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+        [ref, b.item, b.checkIn, b.checkOut, b.guests, b.name, b.email, b.lang, total, paid, b.paypalOrderId || null],
       )
-      return { ref, total }
+      return { ref, total, paid, paypalOrderId: b.paypalOrderId || null }
     }
     const tour = tourBySlug(b.item)!
     await c.query(`select pg_advisory_xact_lock(hashtext($1))`, [`tour:${b.item}:${b.date}:${b.time}`])
@@ -228,22 +241,23 @@ export async function createBooking(b: NewBooking) {
     const total = tourQuote(tour.price, b.guests).total
     const ref = newRef()
     await c.query(
-      `insert into bookings (ref, kind, item, tour_date, tour_time, guests, name, email, lang, total) values ($1,'tour',$2,$3,$4,$5,$6,$7,$8,$9)`,
-      [ref, b.item, b.date, b.time, b.guests, b.name, b.email, b.lang, total],
+      `insert into bookings (ref, kind, item, tour_date, tour_time, guests, name, email, lang, total, paid, paypal_order_id) values ($1,'tour',$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+      [ref, b.item, b.date, b.time, b.guests, b.name, b.email, b.lang, total, paid, b.paypalOrderId || null],
     )
-    return { ref, total }
+    return { ref, total, paid, paypalOrderId: b.paypalOrderId || null }
   })
 }
 
 export type BookingRow = {
   ref: string; kind: 'room' | 'tour'; item: string; check_in: string | null; check_out: string | null
   tour_date: string | null; tour_time: string | null; guests: number; name: string; total: number; status: string; created_at: string
+  paid: boolean; paypal_order_id: string | null
 }
 
 export async function findBooking(ref: string, email: string) {
   await ready()
   const { rows } = await pool().query(
-    `select ref, kind, item, check_in::text, check_out::text, tour_date::text, tour_time, guests, name, total, status, created_at::text
+    `select ref, kind, item, check_in::text, check_out::text, tour_date::text, tour_time, guests, name, total, status, created_at::text, paid, paypal_order_id
        from bookings where ref = $1 and lower(email) = lower($2) and not demo`,
     [ref.toUpperCase(), email],
   )

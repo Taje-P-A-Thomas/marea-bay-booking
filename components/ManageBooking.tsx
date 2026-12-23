@@ -5,7 +5,7 @@ import { motion } from 'motion/react'
 import { roomBySlug, tourBySlug, type Locale } from '@/lib/catalog'
 import { longDate, money, t } from '@/lib/i18n'
 
-type B = { ref: string; kind: 'room' | 'tour'; item: string; check_in: string | null; check_out: string | null; tour_date: string | null; tour_time: string | null; guests: number; name: string; total: number; status: string }
+type B = { ref: string; kind: 'room' | 'tour'; item: string; check_in: string | null; check_out: string | null; tour_date: string | null; tour_time: string | null; guests: number; name: string; total: number; status: string; paid?: boolean; paypal_order_id?: string | null }
 
 export default function ManageBooking({ locale }: { locale: Locale }) {
   const d = t(locale)
@@ -70,15 +70,25 @@ export default function ManageBooking({ locale }: { locale: Locale }) {
               <p className="mt-2 text-sm">
                 {b.guests} {d.book.guests.toLowerCase()} · {money(b.total, locale)}
               </p>
+              <p className="mt-1 text-sm text-ink/70">
+                {b.paid ? d.pay.paid : d.pay.atHotel}
+                {b.paid && b.paypal_order_id && <span className="block text-xs">{d.pay.order}: <span className="font-mono">{b.paypal_order_id}</span></span>}
+              </p>
             </div>
             <span className={`rounded-full px-3 py-1 text-xs font-bold uppercase ${b.status === 'confirmed' ? 'bg-emerald-100 text-emerald-800' : 'bg-ink/10 text-ink/70'}`}>{b.status === 'confirmed' ? (locale === 'es' ? '✓ Confirmada' : '✓ Confirmed') : locale === 'es' ? '× Cancelada' : '× Cancelled'}</span>
           </div>
           {b.status === 'cancelled' ? (
-            <p className="mt-4 text-sm text-ink/70">{d.manage.cancelled}</p>
+            <div className="mt-4 text-sm text-ink/70">
+              <p>{d.manage.cancelled}</p>
+              {b.paid && <p className="mt-1">{d.pay.refunded(money(b.total, locale))}</p>}
+            </div>
           ) : asking ? (
-            <div className="mt-5 flex gap-3">
-              <button className="btn btn-coral" onClick={cancel}>{d.manage.confirmCancel}</button>
-              <button className="btn btn-line" onClick={() => setAsking(false)}>{d.manage.keep}</button>
+            <div className="mt-5">
+              {b.paid && <p className="mb-3 rounded-2xl bg-sand p-3 text-sm text-ink/80">{d.pay.refund(money(b.total, locale))}</p>}
+              <div className="flex gap-3">
+                <button className="btn btn-coral" onClick={cancel}>{d.manage.confirmCancel}</button>
+                <button className="btn btn-line" onClick={() => setAsking(false)}>{d.manage.keep}</button>
+              </div>
             </div>
           ) : (
             <div className="mt-5">

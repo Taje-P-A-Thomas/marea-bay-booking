@@ -1,6 +1,6 @@
 # Marea Bay — bilingual hotel & tour booking (concept)
 
-**Marea Bay** is a fictional boutique hotel on Jamaica's north-east coast. This is a concept booking site built by **Taje Thomas** to show a real booking engine with custom code: live availability, a guarded booking flow and full English/Spanish support. No payment is taken.
+**Marea Bay** is a fictional boutique hotel on Jamaica's north-east coast. This is a concept booking site built by **Taje Thomas** to show a real booking engine with custom code: live availability, a guarded booking flow and full English/Spanish support. No real payment is taken: guests pay at the hotel, or, once connected, pay up front through PayPal's test sandbox.
 
 ## What it shows
 
@@ -8,6 +8,7 @@
 - **No double booking.** Each booking runs in a PostgreSQL transaction with an advisory lock per room type (or tour departure). Tested with five simultaneous requests for the last villa: exactly one succeeds, the rest get a clear "just sold" message.
 - **Real pricing rules.** High season (mid-December to mid-April) +25%, Friday and Saturday nights +15%, 10% taxes, with a night-by-night breakdown.
 - **A three-step booking flow** (trip → guest details → review) with animated steps, server-side validation and a booking reference.
+- **Optional PayPal (sandbox) checkout.** When a PayPal sandbox client ID is set, the Review step offers "Pay now with PayPal (test sandbox)" beside "Pay at the hotel". The PayPal buttons create and capture the order in the browser for the exact booking total in USD, then the booking is saved as paid with its PayPal order id (one order pays for one booking). Confirmation and My booking show "Paid with PayPal (sandbox)" or "Pay at the hotel", and cancelling a paid booking explains the refund that would be issued.
 - **Manage booking.** Look up a booking by reference and email, and cancel it (free until the day before arrival).
 - **English and Spanish.** Every page lives under `/en` or `/es`; the first visit picks the language from the browser, the switch remembers the choice, and dates and money are formatted for each language.
 - **Tonight at a glance.** The home page shows how many rooms are free tonight, live, with one tap to book any of them for tonight.
@@ -38,3 +39,16 @@ cp .env.example .env.local   # add a Postgres DATABASE_URL
 npm install
 npm run dev                  # http://localhost:3000 → /en
 ```
+
+## PayPal sandbox (optional)
+
+Without `NEXT_PUBLIC_PAYPAL_CLIENT_ID` the site books exactly as before (pay at the hotel) and the Review step shows a small note that card payments use PayPal's test sandbox once it's connected. To switch it on:
+
+1. Sign in at [developer.paypal.com](https://developer.paypal.com) and open **Apps & Credentials**.
+2. Make sure the **Sandbox** toggle is selected, then **Create App** (type: Merchant).
+3. Copy the app's **Client ID** (not the secret).
+4. In the Vercel project: **Settings → Environment Variables**, add `NEXT_PUBLIC_PAYPAL_CLIENT_ID` with that Client ID.
+5. **Redeploy** (the value is built into the page, so a new deployment is needed).
+6. Test with a **sandbox personal account**: in the PayPal developer dashboard under **Testing Tools → Sandbox Accounts**, use the personal (buyer) account's email and password in the PayPal window. No real money moves.
+
+Notes: payment is created and captured client-side, which is fine for a sandbox demo. A live store would create and capture orders on the server with the client secret and verify the amount before saving the booking. Refunds on cancellation are described, not sent.
