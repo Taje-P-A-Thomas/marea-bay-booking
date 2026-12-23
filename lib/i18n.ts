@@ -129,7 +129,7 @@ const es: typeof en = {
     note: 'Marea Bay es un hotel ficticio. Los lugares cercanos son reales; los tiempos de viaje son aproximados.',
   },
   faq: {
-    title: 'Bueno saber',
+    title: 'Conviene saber',
     items: [
       ['¿A qué hora es la llegada y la salida?', 'La llegada es desde las 3 PM y la salida antes de las 11 AM. Pregunta al reservar si necesitas la habitación antes.'],
       ['¿Puedo cancelar?', 'Sí. La cancelación es gratuita hasta el día anterior a la llegada, en “Mi reserva”.'],
