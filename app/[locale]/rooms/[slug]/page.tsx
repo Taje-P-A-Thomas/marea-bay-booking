@@ -12,7 +12,11 @@ export function generateStaticParams() {
   return locales.flatMap((locale) => rooms.map((r) => ({ locale, slug: r.slug })))
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string; slug: string }>
+}): Promise<Metadata> {
   const { locale, slug } = await params
   const r = roomBySlug(slug)
   return r && isLocale(locale) ? { title: r.name[locale], description: r.blurb[locale] } : {}
@@ -26,7 +30,12 @@ export default async function RoomPage({ params }: { params: Promise<{ locale: s
   return (
     <main>
       <div className="relative h-[46svh] min-h-80 overflow-hidden">
-        <Scene {...room.scene} id={`room-${room.slug}`} className="absolute inset-0 h-full w-full" label={room.name[locale]} />
+        <Scene
+          {...room.scene}
+          id={`room-${room.slug}`}
+          className="absolute inset-0 h-full w-full"
+          label={room.name[locale]}
+        />
         <div className="absolute inset-0 bg-gradient-to-t from-shell via-transparent to-transparent" />
       </div>
       <div className="relative mx-auto -mt-24 max-w-6xl px-5">
@@ -35,9 +44,13 @@ export default async function RoomPage({ params }: { params: Promise<{ locale: s
         <ul className="mt-5 flex flex-wrap gap-2 text-sm">
           <li className="rounded-full bg-white px-3 py-1.5 card-shadow">{d.rooms.upTo(room.guests)}</li>
           <li className="rounded-full bg-white px-3 py-1.5 card-shadow">{room.beds[locale]}</li>
-          <li className="rounded-full bg-white px-3 py-1.5 card-shadow">{room.size} {d.rooms.size}</li>
+          <li className="rounded-full bg-white px-3 py-1.5 card-shadow">
+            {room.size} {d.rooms.size}
+          </li>
           {room.amenities.map((a) => (
-            <li key={a.en} className="rounded-full bg-white px-3 py-1.5 card-shadow">{a[locale]}</li>
+            <li key={a.en} className="rounded-full bg-white px-3 py-1.5 card-shadow">
+              {a[locale]}
+            </li>
           ))}
         </ul>
         <div className="mt-10">

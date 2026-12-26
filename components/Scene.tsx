@@ -1,6 +1,14 @@
 // Illustrated seascape drawn in SVG: sky, sun, animated waves and palms.
 // Each room and tour passes its own colours, so every listing has its own picture.
-type SceneProps = { sky: [string, string]; sea: string; sun: string; palms: number; id: string; className?: string; label?: string }
+type SceneProps = {
+  sky: [string, string]
+  sea: string
+  sun: string
+  palms: number
+  id: string
+  className?: string
+  label?: string
+}
 
 function Palm({ x, s, flip }: { x: number; s: number; flip?: boolean }) {
   return (
@@ -18,7 +26,12 @@ function Palm({ x, s, flip }: { x: number; s: number; flip?: boolean }) {
 export default function Scene({ sky, sea, sun, palms, id, className, label }: SceneProps) {
   const positions = [40, 520, 120, 460, 250, 580, 330]
   return (
-    <svg viewBox="0 0 640 360" className={className} {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })} preserveAspectRatio="xMidYMid slice">
+    <svg
+      viewBox="0 0 640 360"
+      className={className}
+      {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
+      preserveAspectRatio="xMidYMid slice"
+    >
       <defs>
         <linearGradient id={`sky-${id}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={sky[1]} />
@@ -51,7 +64,11 @@ export default function Scene({ sky, sea, sun, palms, id, className, label }: Sc
           />
         ))}
       </g>
-      <path d="M0 300 C 160 280 300 296 420 290 C 520 286 580 296 640 292 L640 360 L0 360 Z" fill="#f5e6c8" opacity="0.9" />
+      <path
+        d="M0 300 C 160 280 300 296 420 290 C 520 286 580 296 640 292 L640 360 L0 360 Z"
+        fill="#f5e6c8"
+        opacity="0.9"
+      />
       {positions.slice(0, palms).map((x, i) => (
         <Palm key={i} x={x} s={0.6 + ((i * 37) % 30) / 60} flip={i % 2 === 1} />
       ))}

@@ -2,7 +2,15 @@
 
 import { motion } from 'motion/react'
 
-export default function Reveal({ children, delay = 0, className }: { children: React.ReactNode; delay?: number; className?: string }) {
+export default function Reveal({
+  children,
+  delay = 0,
+  className,
+}: {
+  children: React.ReactNode
+  delay?: number
+  className?: string
+}) {
   return (
     <motion.div
       className={className}

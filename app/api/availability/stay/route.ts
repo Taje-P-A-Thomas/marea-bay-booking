@@ -9,5 +9,8 @@ export async function GET(req: Request) {
   const checkOut = u.searchParams.get('out')
   const err = validStay(checkIn, checkOut)
   if (err) return bad(err)
-  return Response.json({ rooms: await stayAvailability(checkIn!, checkOut!) }, { headers: { 'cache-control': 'no-store' } })
+  return Response.json(
+    { rooms: await stayAvailability(checkIn!, checkOut!) },
+    { headers: { 'cache-control': 'no-store' } },
+  )
 }

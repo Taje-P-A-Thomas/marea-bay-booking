@@ -16,7 +16,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: { default: `Marea Bay — ${d.hero.title}`, template: '%s · Marea Bay' },
     description: d.hero.sub,
     metadataBase: new URL('https://marea-bay-booking.vercel.app'),
-    openGraph: { title: `Marea Bay — ${d.hero.title}`, description: d.hero.sub, images: ['/og.jpg'], locale: l === 'es' ? 'es_419' : 'en_US', type: 'website' },
+    openGraph: {
+      title: `Marea Bay — ${d.hero.title}`,
+      description: d.hero.sub,
+      images: ['/og.jpg'],
+      locale: l === 'es' ? 'es_419' : 'en_US',
+      type: 'website',
+    },
     twitter: { card: 'summary_large_image', images: ['/og.jpg'] },
     alternates: { languages: { en: '/en', es: '/es' } },
   }
@@ -24,7 +30,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export const viewport: Viewport = { themeColor: '#0b3b3c' }
 
-export default async function Layout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
+export default async function Layout({
+  children,
+  params,
+}: {
+  children: React.ReactNode
+  params: Promise<{ locale: string }>
+}) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
   const d = t(locale)
@@ -43,10 +55,18 @@ export default async function Layout({ children, params }: { children: React.Rea
             </div>
             <div className="text-sm md:text-right">
               <nav className="mb-3 flex flex-wrap gap-x-5 gap-y-2 md:justify-end" aria-label="Footer">
-                <a href={`/${locale}#rooms`} className="hover:text-white">{d.nav.stay}</a>
-                <a href={`/${locale}#experiences`} className="hover:text-white">{d.nav.experiences}</a>
-                <a href={`/${locale}#faq`} className="hover:text-white">{d.faq.title}</a>
-                <a href={`/${locale}/manage`} className="hover:text-white">{d.nav.manage}</a>
+                <a href={`/${locale}#rooms`} className="hover:text-white">
+                  {d.nav.stay}
+                </a>
+                <a href={`/${locale}#experiences`} className="hover:text-white">
+                  {d.nav.experiences}
+                </a>
+                <a href={`/${locale}#faq`} className="hover:text-white">
+                  {d.faq.title}
+                </a>
+                <a href={`/${locale}/manage`} className="hover:text-white">
+                  {d.nav.manage}
+                </a>
               </nav>
               <p>{d.footer.built}</p>
             </div>

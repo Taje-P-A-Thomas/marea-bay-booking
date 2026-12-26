@@ -5,7 +5,21 @@ import { motion } from 'motion/react'
 import { roomBySlug, tourBySlug, type Locale } from '@/lib/catalog'
 import { longDate, money, t } from '@/lib/i18n'
 
-type B = { ref: string; kind: 'room' | 'tour'; item: string; check_in: string | null; check_out: string | null; tour_date: string | null; tour_time: string | null; guests: number; name: string; total: number; status: string; paid?: boolean; paypal_order_id?: string | null }
+type B = {
+  ref: string
+  kind: 'room' | 'tour'
+  item: string
+  check_in: string | null
+  check_out: string | null
+  tour_date: string | null
+  tour_time: string | null
+  guests: number
+  name: string
+  total: number
+  status: string
+  paid?: boolean
+  paypal_order_id?: string | null
+}
 
 export default function ManageBooking({ locale }: { locale: Locale }) {
   const d = t(locale)
@@ -28,7 +42,11 @@ export default function ManageBooking({ locale }: { locale: Locale }) {
   async function find(e?: React.FormEvent) {
     e?.preventDefault()
     setErr('')
-    const r = await fetch('/api/bookings/lookup', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ref, email }) })
+    const r = await fetch('/api/bookings/lookup', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ref, email }),
+    })
     if (!r.ok) {
       setB(null)
       return setErr(d.manage.notFound)
@@ -37,21 +55,35 @@ export default function ManageBooking({ locale }: { locale: Locale }) {
   }
 
   async function cancel() {
-    const r = await fetch('/api/bookings/cancel', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ref, email }) })
+    const r = await fetch('/api/bookings/cancel', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ref, email }),
+    })
     setAsking(false)
     if (r.ok) setB((await r.json()).booking)
     else setErr(d.book.error)
   }
 
   const item = b ? (b.kind === 'room' ? roomBySlug(b.item) : tourBySlug(b.item)) : null
-  const when = b ? (b.kind === 'room' ? `${longDate(b.check_in!.slice(0, 10), locale)} → ${longDate(b.check_out!.slice(0, 10), locale)}` : `${longDate(b.tour_date!.slice(0, 10), locale)} · ${b.tour_time}`) : ''
+  const when = b
+    ? b.kind === 'room'
+      ? `${longDate(b.check_in!.slice(0, 10), locale)} → ${longDate(b.check_out!.slice(0, 10), locale)}`
+      : `${longDate(b.tour_date!.slice(0, 10), locale)} · ${b.tour_time}`
+    : ''
 
   return (
     <div className="mx-auto max-w-xl">
       <form onSubmit={find} className="card-shadow grid gap-4 rounded-3xl bg-white p-6">
         <label>
           <span className="label">{d.manage.ref}</span>
-          <input className="field font-mono uppercase" value={ref} onChange={(e) => setRef(e.target.value)} placeholder="MB-XXXXXX" required />
+          <input
+            className="field font-mono uppercase"
+            value={ref}
+            onChange={(e) => setRef(e.target.value)}
+            placeholder="MB-XXXXXX"
+            required
+          />
         </label>
         <label>
           <span className="label">{d.book.email}</span>
@@ -61,7 +93,11 @@ export default function ManageBooking({ locale }: { locale: Locale }) {
         {err && <p className="text-sm text-coral-deep">{err}</p>}
       </form>
       {b && item && (
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="card-shadow mt-6 rounded-3xl bg-white p-6">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="card-shadow mt-6 rounded-3xl bg-white p-6"
+        >
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="font-mono text-sm font-bold text-lagoon">{b.ref}</p>
@@ -72,10 +108,24 @@ export default function ManageBooking({ locale }: { locale: Locale }) {
               </p>
               <p className="mt-1 text-sm text-ink/70">
                 {b.paid ? d.pay.paid : d.pay.atHotel}
-                {b.paid && b.paypal_order_id && <span className="block text-xs">{d.pay.order}: <span className="font-mono">{b.paypal_order_id}</span></span>}
+                {b.paid && b.paypal_order_id && (
+                  <span className="block text-xs">
+                    {d.pay.order}: <span className="font-mono">{b.paypal_order_id}</span>
+                  </span>
+                )}
               </p>
             </div>
-            <span className={`rounded-full px-3 py-1 text-xs font-bold uppercase ${b.status === 'confirmed' ? 'bg-emerald-100 text-emerald-800' : 'bg-ink/10 text-ink/70'}`}>{b.status === 'confirmed' ? (locale === 'es' ? '✓ Confirmada' : '✓ Confirmed') : locale === 'es' ? '× Cancelada' : '× Cancelled'}</span>
+            <span
+              className={`rounded-full px-3 py-1 text-xs font-bold uppercase ${b.status === 'confirmed' ? 'bg-emerald-100 text-emerald-800' : 'bg-ink/10 text-ink/70'}`}
+            >
+              {b.status === 'confirmed'
+                ? locale === 'es'
+                  ? '✓ Confirmada'
+                  : '✓ Confirmed'
+                : locale === 'es'
+                  ? '× Cancelada'
+                  : '× Cancelled'}
+            </span>
           </div>
           {b.status === 'cancelled' ? (
             <div className="mt-4 text-sm text-ink/70">
@@ -84,15 +134,25 @@ export default function ManageBooking({ locale }: { locale: Locale }) {
             </div>
           ) : asking ? (
             <div className="mt-5">
-              {b.paid && <p className="mb-3 rounded-2xl bg-sand p-3 text-sm text-ink/80">{d.pay.refund(money(b.total, locale))}</p>}
+              {b.paid && (
+                <p className="mb-3 rounded-2xl bg-sand p-3 text-sm text-ink/80">
+                  {d.pay.refund(money(b.total, locale))}
+                </p>
+              )}
               <div className="flex gap-3">
-                <button className="btn btn-coral" onClick={cancel}>{d.manage.confirmCancel}</button>
-                <button className="btn btn-line" onClick={() => setAsking(false)}>{d.manage.keep}</button>
+                <button className="btn btn-coral" onClick={cancel}>
+                  {d.manage.confirmCancel}
+                </button>
+                <button className="btn btn-line" onClick={() => setAsking(false)}>
+                  {d.manage.keep}
+                </button>
               </div>
             </div>
           ) : (
             <div className="mt-5">
-              <button className="btn btn-line" onClick={() => setAsking(true)}>{d.manage.cancel}</button>
+              <button className="btn btn-line" onClick={() => setAsking(true)}>
+                {d.manage.cancel}
+              </button>
               <p className="mt-2 text-xs text-ink/70">{d.manage.cancelNote}</p>
             </div>
           )}

@@ -7,7 +7,12 @@ export function proxy(req: NextRequest) {
   if (/^\/(en|es)(\/|$)/.test(pathname)) return NextResponse.next()
   const saved = req.cookies.get('mb-lang')?.value
   const accept = req.headers.get('accept-language') || ''
-  const lang = saved === 'es' || saved === 'en' ? saved : /^es\b|,\s*es\b/i.test(accept) || accept.toLowerCase().startsWith('es') ? 'es' : 'en'
+  const lang =
+    saved === 'es' || saved === 'en'
+      ? saved
+      : /^es\b|,\s*es\b/i.test(accept) || accept.toLowerCase().startsWith('es')
+        ? 'es'
+        : 'en'
   const url = req.nextUrl.clone()
   url.pathname = `/${lang}${pathname === '/' ? '' : pathname}`
   url.search = search

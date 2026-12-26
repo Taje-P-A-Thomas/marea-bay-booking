@@ -11,8 +11,26 @@ export type Guest = { name: string; email: string; locale: Locale }
 export function bookingBody(p: BookingParams, g: Guest, paypalOrderId?: string) {
   const base =
     p.kind === 'room'
-      ? { kind: 'room', item: p.item, checkIn: p.in, checkOut: p.out, guests: p.guests, name: g.name, email: g.email, lang: g.locale }
-      : { kind: 'tour', item: p.item, date: p.date, time: p.time, guests: p.guests, name: g.name, email: g.email, lang: g.locale }
+      ? {
+          kind: 'room',
+          item: p.item,
+          checkIn: p.in,
+          checkOut: p.out,
+          guests: p.guests,
+          name: g.name,
+          email: g.email,
+          lang: g.locale,
+        }
+      : {
+          kind: 'tour',
+          item: p.item,
+          date: p.date,
+          time: p.time,
+          guests: p.guests,
+          name: g.name,
+          email: g.email,
+          lang: g.locale,
+        }
   return paypalOrderId ? { ...base, payment: 'paypal', paypalOrderId } : base
 }
 
@@ -45,7 +63,8 @@ export function hasRoomFor(p: BookingParams, j: unknown) {
   const left =
     p.kind === 'room'
       ? ((j as { rooms: { slug: string; left: number }[] }).rooms.find((x) => x.slug === p.item)?.left ?? 1)
-      : ((j as { slots: { day: string; time: string; left: number }[] }).slots.find((x) => x.day === p.date && x.time === p.time)?.left ??
-        p.guests)
+      : ((j as { slots: { day: string; time: string; left: number }[] }).slots.find(
+          (x) => x.day === p.date && x.time === p.time,
+        )?.left ?? p.guests)
   return left >= (p.kind === 'room' ? 1 : p.guests)
 }

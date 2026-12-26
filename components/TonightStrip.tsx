@@ -24,7 +24,9 @@ export default function TonightStrip({ locale, today }: { locale: Locale; today:
           </span>
           <div>
             <p className="label !mb-0">{d.tonight.label}</p>
-            <p className="font-serif text-2xl">{total === undefined ? '…' : total === 0 ? d.tonight.full : d.tonight.free(total)}</p>
+            <p className="font-serif text-2xl">
+              {total === undefined ? '…' : total === 0 ? d.tonight.full : d.tonight.free(total)}
+            </p>
           </div>
         </div>
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:flex lg:gap-3">
@@ -34,14 +36,22 @@ export default function TonightStrip({ locale, today }: { locale: Locale; today:
             return (
               <li key={r.slug}>
                 <Link
-                  href={off ? `/${locale}/rooms/${r.slug}` : `/${locale}/book?kind=room&item=${r.slug}&in=${today}&out=${out}&guests=${Math.min(2, r.guests)}`}
+                  href={
+                    off
+                      ? `/${locale}/rooms/${r.slug}`
+                      : `/${locale}/book?kind=room&item=${r.slug}&in=${today}&out=${out}&guests=${Math.min(2, r.guests)}`
+                  }
                   className={`block rounded-2xl border px-3 py-2 text-sm transition hover:border-lagoon ${off ? 'border-ink/10 opacity-50' : 'border-ink/15'}`}
                   title={off ? undefined : d.tonight.book}
                 >
                   <span className="block font-semibold leading-tight">{r.name[locale]}</span>
-                  <span className={`text-xs ${off ? 'text-ink/70' : (left ?? 9) <= 2 ? 'text-coral-deep' : 'text-lagoon'}`}>
+                  <span
+                    className={`text-xs ${off ? 'text-ink/70' : (left ?? 9) <= 2 ? 'text-coral-deep' : 'text-lagoon'}`}
+                  >
                     {left === undefined ? '…' : d.rooms.left(left)}
-                    {!off && left !== undefined && <span className="text-ink/70"> · {money(nightlyRate(r.price, today), locale)}</span>}
+                    {!off && left !== undefined && (
+                      <span className="text-ink/70"> · {money(nightlyRate(r.price, today), locale)}</span>
+                    )}
                   </span>
                 </Link>
               </li>

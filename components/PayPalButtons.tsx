@@ -51,7 +51,16 @@ type Props = {
   failedText: string
 }
 
-export default function PayPalButtons({ amount, description, beforeCreate, onPaid, onError, onCancel, loadingText, failedText }: Props) {
+export default function PayPalButtons({
+  amount,
+  description,
+  beforeCreate,
+  onPaid,
+  onError,
+  onCancel,
+  loadingText,
+  failedText,
+}: Props) {
   const box = useRef<HTMLDivElement>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading')
   const cb = useRef({ amount, description, beforeCreate, onPaid, onError, onCancel })
@@ -99,7 +108,11 @@ export default function PayPalButtons({ amount, description, beforeCreate, onPai
 
   return (
     <div>
-      {status === 'loading' && <p className="py-3 text-sm text-ink/70" role="status">{loadingText}</p>}
+      {status === 'loading' && (
+        <p className="py-3 text-sm text-ink/70" role="status">
+          {loadingText}
+        </p>
+      )}
       {status === 'failed' && <p className="rounded-2xl bg-coral/10 p-3 text-sm text-coral-deep">{failedText}</p>}
       <div ref={box} id="paypal-buttons" className="paypal-buttons" data-testid="paypal-buttons" />
     </div>

@@ -8,10 +8,26 @@ import { stayQuote } from '@/lib/pricing'
 import { useLive } from '@/lib/useLive'
 import Scene from './Scene'
 
-export default function StayResults({ locale, checkIn, checkOut, guests }: { locale: Locale; checkIn: string; checkOut: string; guests: number }) {
+export default function StayResults({
+  locale,
+  checkIn,
+  checkOut,
+  guests,
+}: {
+  locale: Locale
+  checkIn: string
+  checkOut: string
+  guests: number
+}) {
   const d = t(locale)
-  const { data } = useLive<{ rooms: { slug: string; left: number }[] }>(`/api/availability/stay?in=${checkIn}&out=${checkOut}`)
-  const list = rooms.map((r) => ({ r, left: data?.rooms.find((x) => x.slug === r.slug)?.left, q: stayQuote(r.price, checkIn, checkOut) }))
+  const { data } = useLive<{ rooms: { slug: string; left: number }[] }>(
+    `/api/availability/stay?in=${checkIn}&out=${checkOut}`,
+  )
+  const list = rooms.map((r) => ({
+    r,
+    left: data?.rooms.find((x) => x.slug === r.slug)?.left,
+    q: stayQuote(r.price, checkIn, checkOut),
+  }))
   const fits = list.filter((x) => x.r.guests >= guests)
   const anyFree = !data || fits.some((x) => (x.left ?? 1) > 0)
 
@@ -41,7 +57,9 @@ export default function StayResults({ locale, checkIn, checkOut, guests }: { loc
                   <p className="mt-3 text-sm text-ink/70">
                     {d.rooms.upTo(r.guests)} · {r.beds[locale]} · {r.size} {d.rooms.size}
                   </p>
-                  <p className={`mt-2 text-sm font-semibold ${soldOut ? 'text-ink/70' : (left ?? 9) <= 2 ? 'text-coral-deep' : 'text-lagoon'}`}>
+                  <p
+                    className={`mt-2 text-sm font-semibold ${soldOut ? 'text-ink/70' : (left ?? 9) <= 2 ? 'text-coral-deep' : 'text-lagoon'}`}
+                  >
                     {left === undefined ? '…' : tooSmall ? d.results.tooMany(r.guests) : d.rooms.left(left)}
                   </p>
                 </div>
@@ -51,7 +69,10 @@ export default function StayResults({ locale, checkIn, checkOut, guests }: { loc
                     {d.search.nights(q.nights.length)} · {d.results.taxes}
                   </p>
                   {!tooSmall && !soldOut && left !== undefined && (
-                    <Link href={`/${locale}/book?kind=room&item=${r.slug}&in=${checkIn}&out=${checkOut}&guests=${guests}`} className="btn btn-coral mt-3">
+                    <Link
+                      href={`/${locale}/book?kind=room&item=${r.slug}&in=${checkIn}&out=${checkOut}&guests=${guests}`}
+                      className="btn btn-coral mt-3"
+                    >
                       {d.results.select}
                     </Link>
                   )}
@@ -67,10 +88,24 @@ export default function StayResults({ locale, checkIn, checkOut, guests }: { loc
         <p className="mt-1 text-ink/70">{d.upsell.sub}</p>
         <div className="-mx-3 mt-4 flex snap-x gap-4 overflow-x-auto px-3 pb-8 pt-2 [scrollbar-width:thin]">
           {tours.map((x, i) => (
-            <motion.div key={x.slug} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 + i * 0.06 }} className="w-64 shrink-0 snap-start">
-              <Link href={`/${locale}/experiences/${x.slug}?from=${checkIn}`} className="card-shadow group block overflow-hidden rounded-3xl bg-white">
+            <motion.div
+              key={x.slug}
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.3 + i * 0.06 }}
+              className="w-64 shrink-0 snap-start"
+            >
+              <Link
+                href={`/${locale}/experiences/${x.slug}?from=${checkIn}`}
+                className="card-shadow group block overflow-hidden rounded-3xl bg-white"
+              >
                 <div className="overflow-hidden">
-                  <Scene {...x.scene} id={`up-${x.slug}`} className="h-28 w-full transition duration-700 group-hover:scale-105" label={x.name[locale]} />
+                  <Scene
+                    {...x.scene}
+                    id={`up-${x.slug}`}
+                    className="h-28 w-full transition duration-700 group-hover:scale-105"
+                    label={x.name[locale]}
+                  />
                 </div>
                 <div className="p-4">
                   <h3 className="font-serif text-lg leading-tight">{x.name[locale]}</h3>

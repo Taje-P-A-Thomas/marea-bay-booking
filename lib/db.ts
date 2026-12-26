@@ -62,7 +62,23 @@ async function seedDemo(c: PoolClient, from: string, to: string) {
         const len = 1 + Math.floor(rand() * 4)
         const out = addDays(d, len)
         if (d >= to) break
-        if (rand() < 0.62) push(['DEMO-' + Math.floor(rand() * 1e9).toString(36), 'room', room.slug, d, out, null, null, Math.min(room.guests, 2), 'Demo guest', 'demo@example.com', 'en', 0, 'confirmed', true])
+        if (rand() < 0.62)
+          push([
+            'DEMO-' + Math.floor(rand() * 1e9).toString(36),
+            'room',
+            room.slug,
+            d,
+            out,
+            null,
+            null,
+            Math.min(room.guests, 2),
+            'Demo guest',
+            'demo@example.com',
+            'en',
+            0,
+            'confirmed',
+            true,
+          ])
         d = out
       }
     }
@@ -72,7 +88,23 @@ async function seedDemo(c: PoolClient, from: string, to: string) {
       if (!tour.days.includes(toDate(d).getUTCDay())) continue
       for (const t of tour.times) {
         const taken = Math.floor(rand() * (tour.seats * 0.9))
-        if (taken > 0) push(['DEMO-' + Math.floor(rand() * 1e9).toString(36), 'tour', tour.slug, null, null, d, t, taken, 'Demo group', 'demo@example.com', 'en', 0, 'confirmed', true])
+        if (taken > 0)
+          push([
+            'DEMO-' + Math.floor(rand() * 1e9).toString(36),
+            'tour',
+            tour.slug,
+            null,
+            null,
+            d,
+            t,
+            taken,
+            'Demo group',
+            'demo@example.com',
+            'en',
+            0,
+            'confirmed',
+            true,
+          ])
       }
     }
   }
@@ -121,7 +153,10 @@ export function ready() {
         `)
         // Keep demo occupancy rolling forward so the calendar always looks lived-in.
         const today = todayAtHotel()
-        const { rows } = await c.query(`select coalesce(max(check_in), $1::date - 1)::text as last from bookings where demo and kind = 'room'`, [today])
+        const { rows } = await c.query(
+          `select coalesce(max(check_in), $1::date - 1)::text as last from bookings where demo and kind = 'room'`,
+          [today],
+        )
         const last = (rows[0].last as string).slice(0, 10)
         if (last < addDays(today, 90)) await seedDemo(c, last < today ? today : addDays(last, 1), addDays(today, 180))
       })
@@ -179,8 +214,26 @@ export class SoldOut extends Error {}
 
 // paypalOrderId is set only when the guest paid up front with PayPal (sandbox).
 export type NewBooking = (
-  | { kind: 'room'; item: string; checkIn: string; checkOut: string; guests: number; name: string; email: string; lang: string }
-  | { kind: 'tour'; item: string; date: string; time: string; guests: number; name: string; email: string; lang: string }
+  | {
+      kind: 'room'
+      item: string
+      checkIn: string
+      checkOut: string
+      guests: number
+      name: string
+      email: string
+      lang: string
+    }
+  | {
+      kind: 'tour'
+      item: string
+      date: string
+      time: string
+      guests: number
+      name: string
+      email: string
+      lang: string
+    }
 ) & { paypalOrderId?: string | null }
 
 // Books atomically: an advisory lock per room type (or tour departure) means two
@@ -193,7 +246,8 @@ export async function createBooking(b: NewBooking) {
       // A PayPal order pays for one booking only; a retry returns the booking it already made.
       await c.query(`select pg_advisory_xact_lock(hashtext($1))`, ['paypal:' + b.paypalOrderId])
       const { rows } = await c.query(`select ref, total from bookings where paypal_order_id = $1`, [b.paypalOrderId])
-      if (rows[0]) return { ref: rows[0].ref as string, total: rows[0].total as number, paid, paypalOrderId: b.paypalOrderId }
+      if (rows[0])
+        return { ref: rows[0].ref as string, total: rows[0].total as number, paid, paypalOrderId: b.paypalOrderId }
     }
     if (b.kind === 'room') {
       const room = roomBySlug(b.item)!
@@ -232,9 +286,20 @@ export async function createBooking(b: NewBooking) {
 }
 
 export type BookingRow = {
-  ref: string; kind: 'room' | 'tour'; item: string; check_in: string | null; check_out: string | null
-  tour_date: string | null; tour_time: string | null; guests: number; name: string; total: number; status: string; created_at: string
-  paid: boolean; paypal_order_id: string | null
+  ref: string
+  kind: 'room' | 'tour'
+  item: string
+  check_in: string | null
+  check_out: string | null
+  tour_date: string | null
+  tour_time: string | null
+  guests: number
+  name: string
+  total: number
+  status: string
+  created_at: string
+  paid: boolean
+  paypal_order_id: string | null
 }
 
 export async function findBooking(ref: string, email: string) {

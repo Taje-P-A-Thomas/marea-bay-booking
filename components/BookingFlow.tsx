@@ -17,8 +17,15 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
   const [step, setStep] = useState(0)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
-  const [state, setState] = useState<'idle' | 'sending' | 'sold' | 'error' | 'payError' | 'payCancelled' | 'paidSold' | 'paidError'>('idle')
-  const [done, setDone] = useState<{ ref: string; total: number; paid?: boolean; paypalOrderId?: string | null } | null>(null)
+  const [state, setState] = useState<
+    'idle' | 'sending' | 'sold' | 'error' | 'payError' | 'payCancelled' | 'paidSold' | 'paidError'
+  >('idle')
+  const [done, setDone] = useState<{
+    ref: string
+    total: number
+    paid?: boolean
+    paypalOrderId?: string | null
+  } | null>(null)
   const [method, setMethod] = useState<'hotel' | 'paypal'>('hotel')
   const [paidOrder, setPaidOrder] = useState<string | null>(null)
 
@@ -46,7 +53,18 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
   useEffect(() => {
     if (!restored.current) return
     try {
-      sessionStorage.setItem(draftKey, JSON.stringify({ step, name, email, method, paidOrder, done, state: state === 'paidSold' || state === 'paidError' ? state : undefined }))
+      sessionStorage.setItem(
+        draftKey,
+        JSON.stringify({
+          step,
+          name,
+          email,
+          method,
+          paidOrder,
+          done,
+          state: state === 'paidSold' || state === 'paidError' ? state : undefined,
+        }),
+      )
     } catch {}
   }, [draftKey, step, name, email, method, paidOrder, done, state])
 
@@ -55,7 +73,10 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
   const item = (room || tour)!
   const stay = p.kind === 'room' ? stayQuote(room!.price, p.in, p.out) : null
   const quote = stay ?? tourQuote(tour!.price, p.guests)
-  const when = p.kind === 'room' ? `${longDate(p.in, locale)} → ${longDate(p.out, locale)}` : `${longDate(p.date, locale)} · ${p.time}`
+  const when =
+    p.kind === 'room'
+      ? `${longDate(p.in, locale)} → ${longDate(p.out, locale)}`
+      : `${longDate(p.date, locale)} · ${p.time}`
   const detailsOk = name.trim().length >= 2 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 
   // Same booking call for both ways to pay; a PayPal order id marks it as paid.
@@ -101,10 +122,19 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
 
   if (done) {
     return (
-      <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="card-shadow mx-auto max-w-xl overflow-hidden rounded-3xl bg-white text-center">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.96 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className="card-shadow mx-auto max-w-xl overflow-hidden rounded-3xl bg-white text-center"
+      >
         <Scene {...item.scene} id="done" className="h-40 w-full" />
         <div className="p-8">
-          <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', delay: 0.2 }} className="mx-auto -mt-16 grid h-16 w-16 place-items-center rounded-full bg-lagoon text-3xl text-white ring-8 ring-white">
+          <motion.div
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ type: 'spring', delay: 0.2 }}
+            className="mx-auto -mt-16 grid h-16 w-16 place-items-center rounded-full bg-lagoon text-3xl text-white ring-8 ring-white"
+          >
             ✓
           </motion.div>
           <h2 className="mt-4 font-serif text-3xl">{d.book.done}</h2>
@@ -115,7 +145,8 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
           <p className="font-mono text-3xl font-bold tracking-widest text-lagoon">{done.ref}</p>
           <p className="mt-2 text-sm text-ink/70">{d.book.saved}</p>
           <p className="mt-4 font-semibold">
-            {d.book.total}: {money(done.total, locale)} · <span className="font-normal text-ink/70">{payNote(Boolean(done.paid))}</span>
+            {d.book.total}: {money(done.total, locale)} ·{' '}
+            <span className="font-normal text-ink/70">{payNote(Boolean(done.paid))}</span>
           </p>
           {done.paid && done.paypalOrderId && (
             <p className="mt-1 text-xs text-ink/70">
@@ -123,8 +154,12 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
             </p>
           )}
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link href={`/${locale}/manage`} className="btn btn-coral">{d.book.manage}</Link>
-            <Link href={`/${locale}`} className="btn btn-line">{d.book.home}</Link>
+            <Link href={`/${locale}/manage`} className="btn btn-coral">
+              {d.book.manage}
+            </Link>
+            <Link href={`/${locale}`} className="btn btn-line">
+              {d.book.home}
+            </Link>
           </div>
         </div>
       </motion.div>
@@ -137,39 +172,88 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
         <ol className="mb-8 flex items-center gap-2" aria-label="Steps">
           {d.book.steps.map((s, i) => (
             <li key={s} className="flex flex-1 items-center gap-2">
-              <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-bold transition ${i <= step ? 'bg-lagoon text-white' : 'bg-sand text-ink/70'}`}>{i + 1}</span>
+              <span
+                className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-bold transition ${i <= step ? 'bg-lagoon text-white' : 'bg-sand text-ink/70'}`}
+              >
+                {i + 1}
+              </span>
               <span className={`hidden text-sm sm:block ${i === step ? 'font-semibold' : 'text-ink/70'}`}>{s}</span>
               {i < 2 && <span className={`h-px flex-1 ${i < step ? 'bg-lagoon' : 'bg-ink/10'}`} />}
             </li>
           ))}
         </ol>
         <AnimatePresence mode="wait">
-          <motion.div key={step} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.25 }}>
+          <motion.div
+            key={step}
+            initial={{ opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -24 }}
+            transition={{ duration: 0.25 }}
+          >
             {step === 0 && (
               <div>
                 <h2 className="font-serif text-3xl">{item.name[locale]}</h2>
                 <p className="mt-2 text-ink/70">{item.blurb[locale]}</p>
                 <dl className="mt-6 grid grid-cols-2 gap-3 text-sm">
-                  <div className="rounded-2xl bg-sand p-4"><dt className="label">{p.kind === 'room' ? `${d.search.checkIn} → ${d.search.checkOut}` : d.tours.pick}</dt><dd className="font-semibold capitalize">{when}</dd></div>
-                  <div className="rounded-2xl bg-sand p-4"><dt className="label">{d.book.guests}</dt><dd className="font-semibold">{p.guests}</dd></div>
+                  <div className="rounded-2xl bg-sand p-4">
+                    <dt className="label">
+                      {p.kind === 'room' ? `${d.search.checkIn} → ${d.search.checkOut}` : d.tours.pick}
+                    </dt>
+                    <dd className="font-semibold capitalize">{when}</dd>
+                  </div>
+                  <div className="rounded-2xl bg-sand p-4">
+                    <dt className="label">{d.book.guests}</dt>
+                    <dd className="font-semibold">{p.guests}</dd>
+                  </div>
                 </dl>
-                <button className="btn btn-coral mt-8" onClick={() => setStep(1)}>{d.book.continue}</button>
+                <button className="btn btn-coral mt-8" onClick={() => setStep(1)}>
+                  {d.book.continue}
+                </button>
               </div>
             )}
             {step === 1 && (
-              <form onSubmit={(e) => { e.preventDefault(); if (detailsOk) setStep(2) }}>
-                <p className="mb-5 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">{paypalEnabled ? d.pay.demo : d.book.demo}</p>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  if (detailsOk) setStep(2)
+                }}
+              >
+                <p className="mb-5 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">
+                  {paypalEnabled ? d.pay.demo : d.book.demo}
+                </p>
                 <label className="block">
                   <span className="label">{d.book.name}</span>
-                  <input className="field" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" required minLength={2} maxLength={80} placeholder="Alex Sample" />
+                  <input
+                    className="field"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    autoComplete="off"
+                    required
+                    minLength={2}
+                    maxLength={80}
+                    placeholder="Alex Sample"
+                  />
                 </label>
                 <label className="mt-4 block">
                   <span className="label">{d.book.email}</span>
-                  <input className="field" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" required maxLength={120} placeholder="alex@example.com" />
+                  <input
+                    className="field"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    autoComplete="off"
+                    required
+                    maxLength={120}
+                    placeholder="alex@example.com"
+                  />
                 </label>
                 <div className="mt-8 flex gap-3">
-                  <button type="button" className="btn btn-line" onClick={() => setStep(0)}>{d.book.back}</button>
-                  <button className="btn btn-coral" disabled={!detailsOk}>{d.book.continue}</button>
+                  <button type="button" className="btn btn-line" onClick={() => setStep(0)}>
+                    {d.book.back}
+                  </button>
+                  <button className="btn btn-coral" disabled={!detailsOk}>
+                    {d.book.continue}
+                  </button>
                 </div>
               </form>
             )}
@@ -177,21 +261,48 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
               <div>
                 <h2 className="font-serif text-2xl">{d.book.summary}</h2>
                 <dl className="mt-4 divide-y divide-ink/10 text-sm">
-                  <div className="flex justify-between py-3"><dt className="text-ink/70">{item.name[locale]}</dt><dd className="font-semibold capitalize">{when}</dd></div>
-                  <div className="flex justify-between py-3"><dt className="text-ink/70">{d.book.guests}</dt><dd className="font-semibold">{p.guests}</dd></div>
-                  <div className="flex justify-between py-3"><dt className="text-ink/70">{d.book.name}</dt><dd className="font-semibold">{name}</dd></div>
-                  <div className="flex justify-between py-3"><dt className="text-ink/70">{d.book.email}</dt><dd className="font-semibold">{email}</dd></div>
+                  <div className="flex justify-between py-3">
+                    <dt className="text-ink/70">{item.name[locale]}</dt>
+                    <dd className="font-semibold capitalize">{when}</dd>
+                  </div>
+                  <div className="flex justify-between py-3">
+                    <dt className="text-ink/70">{d.book.guests}</dt>
+                    <dd className="font-semibold">{p.guests}</dd>
+                  </div>
+                  <div className="flex justify-between py-3">
+                    <dt className="text-ink/70">{d.book.name}</dt>
+                    <dd className="font-semibold">{name}</dd>
+                  </div>
+                  <div className="flex justify-between py-3">
+                    <dt className="text-ink/70">{d.book.email}</dt>
+                    <dd className="font-semibold">{email}</dd>
+                  </div>
                 </dl>
                 {paypalEnabled ? (
                   <fieldset className="mt-6" disabled={state === 'sending' || paidOrder !== null}>
                     <legend className="label">{d.pay.title}</legend>
                     <div className="grid gap-3 sm:grid-cols-2">
                       {(['hotel', 'paypal'] as const).map((m) => (
-                        <label key={m} className={`flex cursor-pointer gap-3 rounded-2xl border p-4 text-sm transition ${method === m ? 'border-lagoon bg-lagoon/5 ring-1 ring-lagoon' : 'border-ink/15 hover:bg-ink/5'}`}>
-                          <input type="radio" name="payment" value={m} checked={method === m} onChange={() => { setMethod(m); setState('idle') }} className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-lagoon)]" />
+                        <label
+                          key={m}
+                          className={`flex cursor-pointer gap-3 rounded-2xl border p-4 text-sm transition ${method === m ? 'border-lagoon bg-lagoon/5 ring-1 ring-lagoon' : 'border-ink/15 hover:bg-ink/5'}`}
+                        >
+                          <input
+                            type="radio"
+                            name="payment"
+                            value={m}
+                            checked={method === m}
+                            onChange={() => {
+                              setMethod(m)
+                              setState('idle')
+                            }}
+                            className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-lagoon)]"
+                          />
                           <span>
                             <span className="block font-semibold">{m === 'hotel' ? d.pay.atHotel : d.pay.paypal}</span>
-                            <span className="mt-0.5 block text-xs text-ink/70">{m === 'hotel' ? d.pay.atHotelNote : d.pay.paypalNote}</span>
+                            <span className="mt-0.5 block text-xs text-ink/70">
+                              {m === 'hotel' ? d.pay.atHotelNote : d.pay.paypalNote}
+                            </span>
                           </span>
                         </label>
                       ))}
@@ -200,21 +311,37 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
                 ) : (
                   <p className="mt-4 text-xs text-ink/70">{d.pay.sandboxNote}</p>
                 )}
-                {state === 'sold' && <p className="mt-4 rounded-2xl bg-coral/10 p-3 text-sm text-coral-deep">{d.book.soldOut}</p>}
-                {state === 'error' && <p className="mt-4 rounded-2xl bg-coral/10 p-3 text-sm text-coral-deep">{d.book.error}</p>}
-                {state === 'payError' && <p className="mt-4 rounded-2xl bg-coral/10 p-3 text-sm text-coral-deep">{d.pay.error}</p>}
-                {state === 'payCancelled' && <p className="mt-4 rounded-2xl bg-sand p-3 text-sm text-ink/80">{d.pay.cancelled}</p>}
+                {state === 'sold' && (
+                  <p className="mt-4 rounded-2xl bg-coral/10 p-3 text-sm text-coral-deep">{d.book.soldOut}</p>
+                )}
+                {state === 'error' && (
+                  <p className="mt-4 rounded-2xl bg-coral/10 p-3 text-sm text-coral-deep">{d.book.error}</p>
+                )}
+                {state === 'payError' && (
+                  <p className="mt-4 rounded-2xl bg-coral/10 p-3 text-sm text-coral-deep">{d.pay.error}</p>
+                )}
+                {state === 'payCancelled' && (
+                  <p className="mt-4 rounded-2xl bg-sand p-3 text-sm text-ink/80">{d.pay.cancelled}</p>
+                )}
                 {(state === 'paidSold' || state === 'paidError') && (
                   <p className="mt-4 rounded-2xl bg-coral/10 p-3 text-sm text-coral-deep">
                     {state === 'paidSold' ? d.pay.paidSoldOut : d.pay.paidError}
-                    {paidOrder && <span className="mt-1 block text-xs">{d.pay.order}: <span className="font-mono">{paidOrder}</span></span>}
+                    {paidOrder && (
+                      <span className="mt-1 block text-xs">
+                        {d.pay.order}: <span className="font-mono">{paidOrder}</span>
+                      </span>
+                    )}
                   </p>
                 )}
                 {state === 'paidError' && paidOrder && (
-                  <button className="btn btn-coral mt-3" onClick={() => confirm(paidOrder)}>{d.pay.retry}</button>
+                  <button className="btn btn-coral mt-3" onClick={() => confirm(paidOrder)}>
+                    {d.pay.retry}
+                  </button>
                 )}
                 {state === 'paidSold' && (
-                  <Link href={`/${locale}`} className="btn btn-coral mt-3">{d.book.home}</Link>
+                  <Link href={`/${locale}`} className="btn btn-coral mt-3">
+                    {d.book.home}
+                  </Link>
                 )}
                 {paypalEnabled && method === 'paypal' ? (
                   <div className="mt-6">
@@ -230,13 +357,27 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
                         failedText={d.pay.failed}
                       />
                     )}
-                    {state === 'sending' && <p className="py-2 text-sm text-ink/70" role="status">…</p>}
-                    {paidOrder === null && <button className="btn btn-line mt-3" onClick={() => setStep(1)} disabled={state === 'sending'}>{d.book.back}</button>}
+                    {state === 'sending' && (
+                      <p className="py-2 text-sm text-ink/70" role="status">
+                        …
+                      </p>
+                    )}
+                    {paidOrder === null && (
+                      <button className="btn btn-line mt-3" onClick={() => setStep(1)} disabled={state === 'sending'}>
+                        {d.book.back}
+                      </button>
+                    )}
                   </div>
                 ) : (
                   <div className="mt-8 flex gap-3">
-                    <button className="btn btn-line" onClick={() => setStep(1)}>{d.book.back}</button>
-                    <button className="btn btn-coral" onClick={() => confirm()} disabled={state === 'sending' || state === 'sold'}>
+                    <button className="btn btn-line" onClick={() => setStep(1)}>
+                      {d.book.back}
+                    </button>
+                    <button
+                      className="btn btn-coral"
+                      onClick={() => confirm()}
+                      disabled={state === 'sending' || state === 'sold'}
+                    >
                       {state === 'sending' ? '…' : d.book.confirm}
                     </button>
                   </div>
@@ -255,19 +396,38 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
           <div className="mt-4 space-y-1.5 border-t border-ink/10 pt-4">
             {stay && (
               <details className="text-ink/70">
-                <summary className="flex cursor-pointer justify-between"><span>{d.book.nightly}</span><span>{money(quote.subtotal, locale)}</span></summary>
+                <summary className="flex cursor-pointer justify-between">
+                  <span>{d.book.nightly}</span>
+                  <span>{money(quote.subtotal, locale)}</span>
+                </summary>
                 <ul className="mt-2 space-y-1 pl-2">
                   {stay.nights.map((n) => (
-                    <li key={n.date} className="flex justify-between capitalize"><span>{longDate(n.date, locale)}</span><span>{money(n.rate, locale)}</span></li>
+                    <li key={n.date} className="flex justify-between capitalize">
+                      <span>{longDate(n.date, locale)}</span>
+                      <span>{money(n.rate, locale)}</span>
+                    </li>
                   ))}
                 </ul>
               </details>
             )}
-            {!stay && <p className="flex justify-between"><span>{d.book.subtotal}</span><span>{money(quote.subtotal, locale)}</span></p>}
-            <p className="flex justify-between text-ink/70"><span>{d.book.taxes}</span><span>{money(quote.taxes, locale)}</span></p>
-            <p className="flex justify-between pt-1 text-lg font-semibold"><span>{d.book.total}</span><span>{money(quote.total, locale)}</span></p>
+            {!stay && (
+              <p className="flex justify-between">
+                <span>{d.book.subtotal}</span>
+                <span>{money(quote.subtotal, locale)}</span>
+              </p>
+            )}
+            <p className="flex justify-between text-ink/70">
+              <span>{d.book.taxes}</span>
+              <span>{money(quote.taxes, locale)}</span>
+            </p>
+            <p className="flex justify-between pt-1 text-lg font-semibold">
+              <span>{d.book.total}</span>
+              <span>{money(quote.total, locale)}</span>
+            </p>
           </div>
-          <p className="mt-3 text-xs text-ink/70">{paypalEnabled && method === 'paypal' ? d.pay.paypal : d.book.payAtHotel}</p>
+          <p className="mt-3 text-xs text-ink/70">
+            {paypalEnabled && method === 'paypal' ? d.pay.paypal : d.book.payAtHotel}
+          </p>
         </div>
       </aside>
     </div>

@@ -16,7 +16,12 @@ export function roomsLeftPerDay(room: Room, taken: { day: string; taken: number 
 }
 
 /** Every departure of a tour in the window (only on the days it runs), with seats left. */
-export function tourSlotsLeft(tour: Tour, from: string, days: number, taken: { day: string; time: string; taken: number }[]) {
+export function tourSlotsLeft(
+  tour: Tour,
+  from: string,
+  days: number,
+  taken: { day: string; time: string; taken: number }[],
+) {
   const to = addDays(from, days - 1)
   const out: { day: string; time: string; left: number }[] = []
   for (let d = from; d <= to; d = addDays(d, 1)) {

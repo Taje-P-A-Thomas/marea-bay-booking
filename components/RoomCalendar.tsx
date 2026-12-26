@@ -41,8 +41,11 @@ export default function RoomCalendar({ room, locale, today }: { room: Room; loca
 
   const quote = checkIn && checkOut ? stayQuote(room.price, checkIn, checkOut) : null
   const locStr = locale === 'es' ? 'es-419' : 'en-US'
-  const monthLabel = (m: string) => toDate(m + '-01').toLocaleDateString(locStr, { month: 'long', year: 'numeric', timeZone: 'UTC' })
-  const weekdays = Array.from({ length: 7 }, (_, i) => new Date(Date.UTC(2023, 0, 1 + i)).toLocaleDateString(locStr, { weekday: 'narrow', timeZone: 'UTC' }))
+  const monthLabel = (m: string) =>
+    toDate(m + '-01').toLocaleDateString(locStr, { month: 'long', year: 'numeric', timeZone: 'UTC' })
+  const weekdays = Array.from({ length: 7 }, (_, i) =>
+    new Date(Date.UTC(2023, 0, 1 + i)).toLocaleDateString(locStr, { weekday: 'narrow', timeZone: 'UTC' }),
+  )
 
   function pick(day: string) {
     if (!checkIn || checkOut || day <= checkIn) {
@@ -86,14 +89,28 @@ export default function RoomCalendar({ room, locale, today }: { room: Room; loca
                 onClick={() => pick(day)}
                 aria-pressed={!!edge}
                 className={`relative flex aspect-square flex-col items-center justify-center rounded-xl text-sm transition ${
-                  edge ? 'bg-lagoon text-white shadow' : inRange ? 'bg-lagoon/15' : past ? 'text-ink/25' : full ? 'text-ink/30 line-through' : 'hover:bg-sand'
+                  edge
+                    ? 'bg-lagoon text-white shadow'
+                    : inRange
+                      ? 'bg-lagoon/15'
+                      : past
+                        ? 'text-ink/25'
+                        : full
+                          ? 'text-ink/30 line-through'
+                          : 'hover:bg-sand'
                 }`}
               >
                 <span className="font-semibold">{Number(day.slice(8))}</span>
                 <span className="sr-only">{`${longDate(day, locale)}: ${d.rooms.left(left)}`}</span>
-                {!past && !full && <span className={`text-[10px] leading-none ${edge ? 'text-white/90' : 'text-ink/70'}`}>${nightlyRate(room.price, day)}</span>}
+                {!past && !full && (
+                  <span className={`text-[10px] leading-none ${edge ? 'text-white/90' : 'text-ink/70'}`}>
+                    ${nightlyRate(room.price, day)}
+                  </span>
+                )}
                 {!past && (
-                  <span className={`absolute right-1 top-1 h-1.5 w-1.5 rounded-full ${full ? 'bg-ink/20' : low ? 'bg-coral' : 'bg-emerald-500'}`} />
+                  <span
+                    className={`absolute right-1 top-1 h-1.5 w-1.5 rounded-full ${full ? 'bg-ink/20' : low ? 'bg-coral' : 'bg-emerald-500'}`}
+                  />
                 )}
               </button>
             )
@@ -107,25 +124,55 @@ export default function RoomCalendar({ room, locale, today }: { room: Room; loca
     <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
       <div className="card-shadow rounded-3xl bg-white p-4 sm:p-6">
         <div className="mb-4 flex items-center justify-between">
-          <button className="btn btn-line !h-10 !w-10 !p-0" onClick={() => setMonth(shiftMonth(month, -1))} disabled={month <= firstMonth} aria-label={d.calendar.prev}>
+          <button
+            className="btn btn-line !h-10 !w-10 !p-0"
+            onClick={() => setMonth(shiftMonth(month, -1))}
+            disabled={month <= firstMonth}
+            aria-label={d.calendar.prev}
+          >
             ‹
           </button>
           <p className="text-sm font-medium text-lagoon" aria-live="polite">
             {checkIn && !checkOut ? d.calendar.pickOut : d.calendar.pickIn}
           </p>
-          <button className="btn btn-line !h-10 !w-10 !p-0" onClick={() => setMonth(shiftMonth(month, 1))} disabled={month >= shiftMonth(firstMonth, 10)} aria-label={d.calendar.next}>
+          <button
+            className="btn btn-line !h-10 !w-10 !p-0"
+            onClick={() => setMonth(shiftMonth(month, 1))}
+            disabled={month >= shiftMonth(firstMonth, 10)}
+            aria-label={d.calendar.next}
+          >
             ›
           </button>
         </div>
         <div className="grid gap-6 md:grid-cols-2">
           {data ? renderMonth(month, data.days) : <div className="aspect-square animate-pulse rounded-2xl bg-sand" />}
-          <div className="hidden md:block">{next.data ? renderMonth(shiftMonth(month, 1), next.data.days) : <div className="aspect-square animate-pulse rounded-2xl bg-sand" />}</div>
+          <div className="hidden md:block">
+            {next.data ? (
+              renderMonth(shiftMonth(month, 1), next.data.days)
+            ) : (
+              <div className="aspect-square animate-pulse rounded-2xl bg-sand" />
+            )}
+          </div>
         </div>
         <div className="mt-5 flex flex-wrap items-center gap-4 text-xs text-ink/70">
-          <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-500" />{d.calendar.legend.free}</span>
-          <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-coral" />{d.calendar.legend.low}</span>
-          <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-ink/20" />{d.calendar.legend.full}</span>
-          {updatedAt && <span className="ml-auto flex items-center gap-1.5"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />{d.results.live}</span>}
+          <span className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            {d.calendar.legend.free}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-coral" />
+            {d.calendar.legend.low}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-ink/20" />
+            {d.calendar.legend.full}
+          </span>
+          {updatedAt && (
+            <span className="ml-auto flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+              {d.results.live}
+            </span>
+          )}
         </div>
       </div>
 
@@ -146,25 +193,53 @@ export default function RoomCalendar({ room, locale, today }: { room: Room; loca
         <div className="mt-3 flex items-center justify-between rounded-2xl bg-sand p-3">
           <span className="label !mb-0">{d.search.guests}</span>
           <div className="flex items-center gap-3">
-            <button className="h-8 w-8 rounded-full bg-white" onClick={() => setGuests((g) => Math.max(1, g - 1))} aria-label="−">−</button>
+            <button
+              className="h-8 w-8 rounded-full bg-white"
+              onClick={() => setGuests((g) => Math.max(1, g - 1))}
+              aria-label="−"
+            >
+              −
+            </button>
             <span className="w-4 text-center font-semibold">{guests}</span>
-            <button className="h-8 w-8 rounded-full bg-white" onClick={() => setGuests((g) => Math.min(room.guests, g + 1))} aria-label="+">+</button>
+            <button
+              className="h-8 w-8 rounded-full bg-white"
+              onClick={() => setGuests((g) => Math.min(room.guests, g + 1))}
+              aria-label="+"
+            >
+              +
+            </button>
           </div>
         </div>
         <AnimatePresence>
           {quote && (
-            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              className="overflow-hidden"
+            >
               <div className="mt-5 space-y-1.5 border-t border-ink/10 pt-4 text-sm">
-                <p className="flex justify-between"><span>{d.search.nights(quote.nights.length)}</span><span>{money(quote.subtotal, locale)}</span></p>
-                <p className="flex justify-between text-ink/70"><span>{d.book.taxes}</span><span>{money(quote.taxes, locale)}</span></p>
-                <p className="flex justify-between pt-1 text-lg font-semibold"><span>{d.book.total}</span><span>{money(quote.total, locale)}</span></p>
+                <p className="flex justify-between">
+                  <span>{d.search.nights(quote.nights.length)}</span>
+                  <span>{money(quote.subtotal, locale)}</span>
+                </p>
+                <p className="flex justify-between text-ink/70">
+                  <span>{d.book.taxes}</span>
+                  <span>{money(quote.taxes, locale)}</span>
+                </p>
+                <p className="flex justify-between pt-1 text-lg font-semibold">
+                  <span>{d.book.total}</span>
+                  <span>{money(quote.total, locale)}</span>
+                </p>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
         {checkIn && checkOut && !rangeOk && <p className="mt-3 text-sm text-coral-deep">{d.book.soldOut}</p>}
         <Link
-          href={rangeOk ? `/${locale}/book?kind=room&item=${room.slug}&in=${checkIn}&out=${checkOut}&guests=${guests}` : '#'}
+          href={
+            rangeOk ? `/${locale}/book?kind=room&item=${room.slug}&in=${checkIn}&out=${checkOut}&guests=${guests}` : '#'
+          }
           aria-disabled={!rangeOk}
           className={`btn btn-coral mt-5 w-full ${rangeOk ? '' : 'pointer-events-none opacity-50'}`}
         >

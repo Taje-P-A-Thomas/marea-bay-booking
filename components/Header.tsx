@@ -34,20 +34,41 @@ export default function Header({ locale }: { locale: Locale }) {
   const light = home && !solid && !open
 
   return (
-    <header className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${light ? 'bg-gradient-to-b from-deep/60 to-transparent text-white' : 'bg-shell/90 text-ink shadow-sm backdrop-blur'}`}>
+    <header
+      className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${light ? 'bg-gradient-to-b from-deep/60 to-transparent text-white' : 'bg-shell/90 text-ink shadow-sm backdrop-blur'}`}
+    >
       <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
         <Link href={`/${locale}`} className="flex items-center gap-2 font-serif text-2xl font-semibold tracking-tight">
           <svg aria-hidden="true" viewBox="0 0 32 32" className="h-8 w-8 shrink-0">
             <defs>
-              <linearGradient id="mb-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#6d28d9" /><stop offset=".55" stopColor="#f9735b" /><stop offset="1" stopColor="#fdba74" /></linearGradient>
-              <clipPath id="mb-clip"><rect width="32" height="32" rx="8" /></clipPath>
+              <linearGradient id="mb-sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#6d28d9" />
+                <stop offset=".55" stopColor="#f9735b" />
+                <stop offset="1" stopColor="#fdba74" />
+              </linearGradient>
+              <clipPath id="mb-clip">
+                <rect width="32" height="32" rx="8" />
+              </clipPath>
             </defs>
             <g clipPath="url(#mb-clip)">
               <rect width="32" height="32" fill="url(#mb-sky)" />
               <circle cx="19.5" cy="15.5" r="5" fill="#fde68a" />
               <rect y="18.5" width="32" height="14" fill="#0b3b3c" />
-              <path d="M3 22.5q2.2-1 4.5 0t4.5 0 4.5 0 4.5 0 4.5 0 4.5 0" fill="none" stroke="#5eead4" strokeWidth="1.6" strokeLinecap="round" />
-              <path d="M3 26.5q2.2-1 4.5 0t4.5 0 4.5 0 4.5 0 4.5 0 4.5 0" fill="none" stroke="#5eead4" strokeOpacity=".55" strokeWidth="1.6" strokeLinecap="round" />
+              <path
+                d="M3 22.5q2.2-1 4.5 0t4.5 0 4.5 0 4.5 0 4.5 0 4.5 0"
+                fill="none"
+                stroke="#5eead4"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              />
+              <path
+                d="M3 26.5q2.2-1 4.5 0t4.5 0 4.5 0 4.5 0 4.5 0 4.5 0"
+                fill="none"
+                stroke="#5eead4"
+                strokeOpacity=".55"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              />
             </g>
           </svg>
           <span>
@@ -76,7 +97,12 @@ export default function Header({ locale }: { locale: Locale }) {
           <Link href={`/${locale}/stay`} className="btn btn-coral hidden !px-4 !py-2 text-sm sm:inline-flex">
             {d.nav.book}
           </Link>
-          <button className="grid h-10 w-10 place-items-center md:hidden" aria-label="Menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+          <button
+            className="grid h-10 w-10 place-items-center md:hidden"
+            aria-label="Menu"
+            aria-expanded={open}
+            onClick={() => setOpen((o) => !o)}
+          >
             <span className="text-2xl leading-none">{open ? '×' : '≡'}</span>
           </button>
         </div>

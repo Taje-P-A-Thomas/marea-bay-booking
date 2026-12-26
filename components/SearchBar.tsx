@@ -6,7 +6,15 @@ import type { Locale } from '@/lib/catalog'
 import { addDays, nightsBetween } from '@/lib/dates'
 import { t } from '@/lib/i18n'
 
-export default function SearchBar({ locale, today, initial }: { locale: Locale; today: string; initial?: { in: string; out: string; guests: number } }) {
+export default function SearchBar({
+  locale,
+  today,
+  initial,
+}: {
+  locale: Locale
+  today: string
+  initial?: { in: string; out: string; guests: number }
+}) {
   const d = t(locale)
   const router = useRouter()
   const [checkIn, setIn] = useState(initial?.in || addDays(today, 14))
@@ -40,20 +48,39 @@ export default function SearchBar({ locale, today, initial }: { locale: Locale; 
       </label>
       <label>
         <span className="label">
-          {d.search.checkOut} {ok && <span className="normal-case tracking-normal text-lagoon">· {d.search.nights(nights)}</span>}
+          {d.search.checkOut}{' '}
+          {ok && <span className="normal-case tracking-normal text-lagoon">· {d.search.nights(nights)}</span>}
         </span>
-        <input type="date" className="field" min={addDays(checkIn, 1)} max={addDays(checkIn, 14)} value={checkOut} onChange={(e) => setOut(e.target.value)} required />
+        <input
+          type="date"
+          className="field"
+          min={addDays(checkIn, 1)}
+          max={addDays(checkIn, 14)}
+          value={checkOut}
+          onChange={(e) => setOut(e.target.value)}
+          required
+        />
       </label>
       <div>
         <span className="label">{d.search.guests}</span>
         <div className="flex h-[50px] items-center rounded-[14px] border border-ink/15">
-          <button type="button" className="h-full w-11 text-xl" onClick={() => setGuests((g) => Math.max(1, g - 1))} aria-label="−">
+          <button
+            type="button"
+            className="h-full w-11 text-xl"
+            onClick={() => setGuests((g) => Math.max(1, g - 1))}
+            aria-label="−"
+          >
             −
           </button>
           <span className="w-8 text-center font-semibold" aria-live="polite">
             {guests}
           </span>
-          <button type="button" className="h-full w-11 text-xl" onClick={() => setGuests((g) => Math.min(5, g + 1))} aria-label="+">
+          <button
+            type="button"
+            className="h-full w-11 text-xl"
+            onClick={() => setGuests((g) => Math.min(5, g + 1))}
+            aria-label="+"
+          >
             +
           </button>
         </div>

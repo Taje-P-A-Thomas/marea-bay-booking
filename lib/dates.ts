@@ -9,7 +9,8 @@ export const toDate = (s: string) => new Date(s + 'T00:00:00Z')
 export const fmt = (d: Date) => d.toISOString().slice(0, 10)
 export const addDays = (s: string, n: number) => fmt(new Date(toDate(s).getTime() + n * DAY))
 export const nightsBetween = (a: string, b: string) => Math.round((toDate(b).getTime() - toDate(a).getTime()) / DAY)
-export const isISODate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(toDate(s).getTime()) && fmt(toDate(s)) === s
+export const isISODate = (s: unknown): s is string =>
+  typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(toDate(s).getTime()) && fmt(toDate(s)) === s
 
 export function eachNight(checkIn: string, checkOut: string): string[] {
   const out: string[] = []
