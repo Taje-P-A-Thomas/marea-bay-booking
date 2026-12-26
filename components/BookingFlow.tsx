@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { roomBySlug, tourBySlug, type Locale } from '@/lib/catalog'
 import { longDate, money, t } from '@/lib/i18n'
@@ -22,6 +22,34 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
   const [done, setDone] = useState<{ ref: string; total: number; paid?: boolean; paypalOrderId?: string | null } | null>(null)
   const [method, setMethod] = useState<'hotel' | 'paypal'>('hotel')
   const [paidOrder, setPaidOrder] = useState<string | null>(null)
+
+  // Keep the booking in progress (step, details, way to pay, a PayPal payment
+  // already made, or the confirmation) for this tab, so switching EN/ES, which
+  // loads the page in the other language, carries on where the guest was.
+  const draftKey = `mb-draft:${JSON.stringify(p)}`
+  const restored = useRef(false)
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(draftKey)
+      if (raw) {
+        const v = JSON.parse(raw)
+        if (typeof v.name === 'string') setName(v.name)
+        if (typeof v.email === 'string') setEmail(v.email)
+        if (v.method === 'hotel' || v.method === 'paypal') setMethod(v.method)
+        if (typeof v.paidOrder === 'string') setPaidOrder(v.paidOrder)
+        if (v.state === 'paidSold' || v.state === 'paidError') setState(v.state)
+        if (v.done && typeof v.done.ref === 'string') setDone(v.done)
+        if (v.step === 0 || v.step === 1 || v.step === 2) setStep(v.step)
+      }
+    } catch {}
+    restored.current = true
+  }, [draftKey])
+  useEffect(() => {
+    if (!restored.current) return
+    try {
+      sessionStorage.setItem(draftKey, JSON.stringify({ step, name, email, method, paidOrder, done, state: state === 'paidSold' || state === 'paidError' ? state : undefined }))
+    } catch {}
+  }, [draftKey, step, name, email, method, paidOrder, done, state])
 
   const room = p.kind === 'room' ? roomBySlug(p.item)! : null
   const tour = p.kind === 'tour' ? tourBySlug(p.item)! : null
