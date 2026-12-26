@@ -8,10 +8,9 @@ import { longDate, money, t } from '@/lib/i18n'
 import { stayQuote, tourQuote } from '@/lib/pricing'
 import Scene from './Scene'
 import PayPalButtons, { paypalEnabled } from './PayPalButtons'
+import { availabilityUrl, bookingBody, hasRoomFor, postBooking, type BookingParams } from '@/lib/bookingRequest'
 
-export type BookingParams =
-  | { kind: 'room'; item: string; in: string; out: string; guests: number }
-  | { kind: 'tour'; item: string; date: string; time: string; guests: number }
+export type { BookingParams }
 
 export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingParams }) {
   const d = t(locale)
@@ -62,16 +61,12 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
   // Same booking call for both ways to pay; a PayPal order id marks it as paid.
   async function confirm(paypalOrderId?: string) {
     setState('sending')
-    const base =
-      p.kind === 'room'
-        ? { kind: 'room', item: p.item, checkIn: p.in, checkOut: p.out, guests: p.guests, name, email, lang: locale }
-        : { kind: 'tour', item: p.item, date: p.date, time: p.time, guests: p.guests, name, email, lang: locale }
-    const body = paypalOrderId ? { ...base, payment: 'paypal', paypalOrderId } : base
+    const body = bookingBody(p, { name, email, locale }, paypalOrderId)
     try {
-      const r = await fetch('/api/bookings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
-      if (r.status === 409) return setState(paypalOrderId ? 'paidSold' : 'sold')
-      if (!r.ok) return setState(paypalOrderId ? 'paidError' : 'error')
-      const res = await r.json()
+      const out = await postBooking(body)
+      if (out.status === 'sold') return setState(paypalOrderId ? 'paidSold' : 'sold')
+      if (out.status === 'error') return setState(paypalOrderId ? 'paidError' : 'error')
+      const res = out.booking
       sessionStorage.setItem('mb-last', JSON.stringify({ ref: res.ref, email }))
       setDone(res)
       setState('idle')
@@ -84,18 +79,10 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
   async function stillFree() {
     setState('idle')
     try {
-      const url =
-        p.kind === 'room'
-          ? `/api/availability/stay?in=${p.in}&out=${p.out}`
-          : `/api/availability/tour?slug=${encodeURIComponent(p.item)}&from=${p.date}&days=1`
-      const r = await fetch(url, { cache: 'no-store' })
+      const r = await fetch(availabilityUrl(p), { cache: 'no-store' })
       if (!r.ok) return true // let the booking itself decide
       const j = await r.json()
-      const left =
-        p.kind === 'room'
-          ? (j.rooms as { slug: string; left: number }[]).find((x) => x.slug === p.item)?.left ?? 1
-          : (j.slots as { day: string; time: string; left: number }[]).find((x) => x.day === p.date && x.time === p.time)?.left ?? p.guests
-      if (left < (p.kind === 'room' ? 1 : p.guests)) {
+      if (!hasRoomFor(p, j)) {
         setState('sold')
         return false
       }

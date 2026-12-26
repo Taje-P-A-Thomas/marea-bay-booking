@@ -3,6 +3,7 @@ import { Pool, type PoolClient } from 'pg'
 import { rooms, tours, roomBySlug, tourBySlug } from './catalog'
 import { addDays, eachNight, monthDays, todayAtHotel, toDate } from './dates'
 import { stayQuote, tourQuote } from './pricing'
+import { newRef, roomsLeftForStay, roomsLeftPerDay, tourSlotsLeft } from './availability'
 
 const g = globalThis as unknown as { __mbPool?: Pool; __mbReady?: Promise<void> }
 
@@ -144,7 +145,7 @@ export async function roomMonth(slug: string, month: string) {
       group by d order by d`,
     [slug, days[0], days[days.length - 1]],
   )
-  return rows.map((r) => ({ day: r.day.slice(0, 10) as string, left: Math.max(0, room.units - r.taken) }))
+  return roomsLeftPerDay(room, rows)
 }
 
 // Rooms left for every room type for a given stay (the tightest night counts).
@@ -158,10 +159,7 @@ export async function stayAvailability(checkIn: string, checkOut: string) {
       group by b.item, d`,
     [nights[0], nights[nights.length - 1]],
   )
-  return rooms.map((r) => {
-    const worst = Math.max(0, ...rows.filter((x) => x.item === r.slug).map((x) => x.taken))
-    return { slug: r.slug, left: Math.max(0, r.units - worst) }
-  })
+  return roomsLeftForStay(rooms, rows)
 }
 
 export async function tourSlots(slug: string, from: string, days: number) {
@@ -174,22 +172,7 @@ export async function tourSlots(slug: string, from: string, days: number) {
       group by tour_date, tour_time`,
     [slug, from, to],
   )
-  const out: { day: string; time: string; left: number }[] = []
-  for (let d = from; d <= to; d = addDays(d, 1)) {
-    if (!tour.days.includes(toDate(d).getUTCDay())) continue
-    for (const t of tour.times) {
-      const taken = rows.find((r) => r.day.slice(0, 10) === d && r.time === t)?.taken ?? 0
-      out.push({ day: d, time: t, left: Math.max(0, tour.seats - taken) })
-    }
-  }
-  return out
-}
-
-function newRef() {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-  let s = 'MB-'
-  for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)]
-  return s
+  return tourSlotsLeft(tour, from, days, rows)
 }
 
 export class SoldOut extends Error {}
