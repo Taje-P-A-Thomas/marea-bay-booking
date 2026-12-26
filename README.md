@@ -1,5 +1,7 @@
 # Marea Bay — bilingual hotel & tour booking (concept)
 
+![CI](https://github.com/Taje-P-A-Thomas/marea-bay-booking/actions/workflows/ci.yml/badge.svg)
+
 **Marea Bay** is a fictional boutique hotel on Jamaica's north-east coast. This is a concept booking site built by **Taje Thomas** to show a real booking engine with custom code: live availability, a guarded booking flow and full English/Spanish support. No real payment is taken: guests pay at the hotel, or, once connected, pay up front through PayPal's test sandbox.
 
 **Live demo:** https://marea-bay-booking.vercel.app
@@ -41,6 +43,11 @@ cp .env.example .env.local   # add a Postgres DATABASE_URL
 npm install
 npm run dev                  # http://localhost:3000 → /en
 ```
+
+## Checks
+
+`npm test` runs the unit tests (pricing, dates, availability, validation, EN/ES text, language redirect, booking API routes and PayPal request building) with an in-memory stand-in for the database; `npm run lint`, `npm run format:check` and `npm run typecheck` check the code.
+GitHub Actions runs all four plus `npm run build` on every push to main and every pull request.
 
 ## PayPal sandbox (optional)
 
