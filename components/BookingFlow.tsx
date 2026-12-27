@@ -24,6 +24,7 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
     ref: string
     total: number
     paid?: boolean
+    paymentStatus?: 'verified' | 'unverified' | null
     paypalOrderId?: string | null
   } | null>(null)
   const [method, setMethod] = useState<'hotel' | 'paypal'>('hotel')
@@ -118,7 +119,8 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
     await confirm(orderId)
   }
 
-  const payNote = (on: boolean) => (on ? d.pay.paid : d.book.payAtHotel)
+  const payNote = (on: boolean, status?: string | null) =>
+    on ? d.pay.paid : status === 'unverified' ? d.pay.pending : d.book.payAtHotel
 
   if (done) {
     return (
@@ -146,9 +148,9 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
           <p className="mt-2 text-sm text-ink/70">{d.book.saved}</p>
           <p className="mt-4 font-semibold">
             {d.book.total}: {money(done.total, locale)} ·{' '}
-            <span className="font-normal text-ink/70">{payNote(Boolean(done.paid))}</span>
+            <span className="font-normal text-ink/70">{payNote(Boolean(done.paid), done.paymentStatus)}</span>
           </p>
-          {done.paid && done.paypalOrderId && (
+          {(done.paid || done.paymentStatus === 'unverified') && done.paypalOrderId && (
             <p className="mt-1 text-xs text-ink/70">
               {d.pay.order}: <span className="font-mono">{done.paypalOrderId}</span>
             </p>

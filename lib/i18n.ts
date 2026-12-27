@@ -96,6 +96,7 @@ const en = {
     paidError:
       'Your sandbox payment went through, but the booking couldn’t be saved. A full refund would be issued to PayPal (sandbox: no real money moves).',
     paid: 'Paid with PayPal (sandbox)',
+    pending: 'PayPal payment not verified yet. The hotel will check it.',
     order: 'PayPal order',
     payNow: 'Pay now with PayPal',
     retry: 'Try saving the booking again',
@@ -277,6 +278,7 @@ const es: typeof en = {
     paidError:
       'Tu pago de prueba se realizó, pero no se pudo guardar la reserva. Se emitiría un reembolso completo a PayPal (sandbox: no se mueve dinero real).',
     paid: 'Pagado con PayPal (sandbox)',
+    pending: 'Pago con PayPal aún sin verificar. El hotel lo revisará.',
     order: 'Orden de PayPal',
     payNow: 'Pagar ahora con PayPal',
     retry: 'Intentar guardar la reserva de nuevo',

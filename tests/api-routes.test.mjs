@@ -1,6 +1,8 @@
 import { test, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { fake } from './support/fake-db.mjs'
+import { roomBySlug } from '../lib/catalog.ts'
+import { stayQuote } from '../lib/pricing.ts'
 import { POST as book } from '../app/api/bookings/route.ts'
 import { POST as lookup } from '../app/api/bookings/lookup/route.ts'
 import { POST as cancel } from '../app/api/bookings/cancel/route.ts'
@@ -58,6 +60,7 @@ test('a valid room booking is created (201) with a trimmed name', async () => {
         email: 'ana@example.com',
         lang: 'es',
         paypalOrderId: null,
+        paymentStatus: null,
       },
     ],
   ])
@@ -92,10 +95,77 @@ test('bad booking requests are refused before the database is touched', async ()
   assert.deepEqual(fake.calls, [])
 })
 
-test('a PayPal (sandbox) order id is passed through', async () => {
-  const res = await book(post({ ...room, payment: 'paypal', paypalOrderId: '5O190127TN364715T' }))
+// PayPal is asked about the order on the server. These tests swap in a fake fetch and secret.
+const ORDER = '5O190127TN364715T'
+const roomTotal = stayQuote(roomBySlug('ocean-king').price, room.checkIn, room.checkOut).total
+function withPaypal(t, order, { secret = 'test-secret' } = {}) {
+  const saved = { id: process.env.PAYPAL_CLIENT_ID, secret: process.env.PAYPAL_CLIENT_SECRET }
+  process.env.PAYPAL_CLIENT_ID = 'test-client'
+  if (secret) process.env.PAYPAL_CLIENT_SECRET = secret
+  else delete process.env.PAYPAL_CLIENT_SECRET
+  const urls = []
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    urls.push(String(url))
+    if (String(url).endsWith('/v1/oauth2/token')) return Response.json({ access_token: 'tok' })
+    return order ? Response.json(order) : new Response('not found', { status: 404 })
+  })
+  t.after(() => {
+    for (const [k, v] of [
+      ['PAYPAL_CLIENT_ID', saved.id],
+      ['PAYPAL_CLIENT_SECRET', saved.secret],
+    ])
+      if (v === undefined) delete process.env[k]
+      else process.env[k] = v
+  })
+  return urls
+}
+const completed = (value, currency = 'USD') => ({
+  id: ORDER,
+  status: 'COMPLETED',
+  purchase_units: [{ amount: { currency_code: currency, value }, payments: { captures: [{ status: 'COMPLETED' }] } }],
+})
+
+test('a PayPal order PayPal confirms for the exact total is saved as verified', async (t) => {
+  const urls = withPaypal(t, completed(roomTotal.toFixed(2)))
+  const res = await book(post({ ...room, payment: 'paypal', paypalOrderId: ORDER }))
   assert.equal(res.status, 201)
-  assert.equal(fake.calls[0][1].paypalOrderId, '5O190127TN364715T')
+  assert.equal(fake.calls[0][1].paypalOrderId, ORDER)
+  assert.equal(fake.calls[0][1].paymentStatus, 'verified')
+  assert.deepEqual(urls, [
+    'https://api-m.sandbox.paypal.com/v1/oauth2/token',
+    `https://api-m.sandbox.paypal.com/v2/checkout/orders/${ORDER}`,
+  ])
+})
+
+const refused = [
+  ['an amount one dollar short', completed((roomTotal - 1).toFixed(2))],
+  ['the wrong currency', completed(roomTotal.toFixed(2), 'EUR')],
+  ['an order PayPal does not know', null],
+]
+for (const [what, order] of refused) {
+  test(`a PayPal order with ${what} is refused and nothing is booked`, async (t) => {
+    withPaypal(t, order)
+    const res = await book(post({ ...room, payment: 'paypal', paypalOrderId: ORDER }))
+    assert.equal(res.status, 402)
+    assert.deepEqual(await res.json(), { error: 'PayPal payment could not be verified' })
+    assert.deepEqual(fake.calls, [])
+  })
+}
+
+test('without the PayPal secret the booking is kept but saved as "payment not yet verified"', async (t) => {
+  const urls = withPaypal(t, completed(roomTotal.toFixed(2)), { secret: '' })
+  const res = await book(post({ ...room, payment: 'paypal', paypalOrderId: ORDER }))
+  assert.equal(res.status, 201)
+  assert.equal(fake.calls[0][1].paymentStatus, 'unverified')
+  assert.deepEqual(urls, [], 'PayPal is not called without a secret')
+})
+
+test('a PayPal order that already paid for someone else is refused', async (t) => {
+  withPaypal(t, completed(roomTotal.toFixed(2)))
+  fake.orderUsed = true
+  const res = await book(post({ ...room, payment: 'paypal', paypalOrderId: ORDER }))
+  assert.equal(res.status, 400)
+  assert.deepEqual(await res.json(), { error: 'PayPal order already used' })
 })
 
 test('sold out answers 409 so the page can offer other dates', async () => {

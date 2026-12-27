@@ -34,7 +34,13 @@ export function bookingBody(p: BookingParams, g: Guest, paypalOrderId?: string) 
   return paypalOrderId ? { ...base, payment: 'paypal', paypalOrderId } : base
 }
 
-export type BookingResult = { ref: string; total: number; paid?: boolean; paypalOrderId?: string | null }
+export type BookingResult = {
+  ref: string
+  total: number
+  paid?: boolean
+  paymentStatus?: 'verified' | 'unverified' | null
+  paypalOrderId?: string | null
+}
 
 /** Posts the booking. 409 means someone took the last spot; any other failure is an error. */
 export async function postBooking(

@@ -19,6 +19,7 @@ type B = {
   status: string
   paid?: boolean
   paypal_order_id?: string | null
+  payment_status?: 'verified' | 'unverified' | null
 }
 
 export default function ManageBooking({ locale }: { locale: Locale }) {
@@ -107,8 +108,8 @@ export default function ManageBooking({ locale }: { locale: Locale }) {
                 {b.guests} {d.book.guests.toLowerCase()} · {money(b.total, locale)}
               </p>
               <p className="mt-1 text-sm text-ink/70">
-                {b.paid ? d.pay.paid : d.pay.atHotel}
-                {b.paid && b.paypal_order_id && (
+                {b.paid ? d.pay.paid : b.payment_status === 'unverified' ? d.pay.pending : d.pay.atHotel}
+                {(b.paid || b.payment_status === 'unverified') && b.paypal_order_id && (
                   <span className="block text-xs">
                     {d.pay.order}: <span className="font-mono">{b.paypal_order_id}</span>
                   </span>
