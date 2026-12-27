@@ -61,3 +61,7 @@ Without `NEXT_PUBLIC_PAYPAL_CLIENT_ID` the site books exactly as before (pay at 
 6. Test with a **sandbox personal account**: in the PayPal developer dashboard under **Testing Tools → Sandbox Accounts**, use the personal (buyer) account's email and password in the PayPal window. No real money moves.
 
 Notes: payment is created and captured in the browser and then verified on the server (`lib/paypalVerify.ts`) before a booking counts as paid. Bookings saved as "payment not yet verified" have `payment_status = 'unverified'` in the `bookings` table and are logged in the Vercel runtime logs, so the owner can check them in PayPal. Refunds on cancellation are described, not sent.
+
+## Licence
+
+All rights reserved. Copyright (c) 2026 Tajé Pierre André Thomas. The code is published so people can read it; copying, modifying, distributing or using it needs his written permission. See [LICENSE](LICENSE).
