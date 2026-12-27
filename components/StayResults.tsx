@@ -3,10 +3,11 @@
 import Link from 'next/link'
 import { motion } from 'motion/react'
 import { rooms, tours, type Locale } from '@/lib/catalog'
-import { money, t } from '@/lib/i18n'
+import { t } from '@/lib/i18n'
 import { stayQuote } from '@/lib/pricing'
 import { useLive } from '@/lib/useLive'
 import Scene from './Scene'
+import { Money } from '@/components/Currency'
 
 export default function StayResults({
   locale,
@@ -64,7 +65,9 @@ export default function StayResults({
                   </p>
                 </div>
                 <div className="sm:text-right">
-                  <p className="font-serif text-3xl">{money(q.total, locale)}</p>
+                  <p className="font-serif text-3xl">
+                    <Money usd={q.total} locale={locale} />
+                  </p>
                   <p className="text-xs text-ink/70">
                     {d.search.nights(q.nights.length)} · {d.results.taxes}
                   </p>
@@ -110,7 +113,7 @@ export default function StayResults({
                 <div className="p-4">
                   <h3 className="font-serif text-lg leading-tight">{x.name[locale]}</h3>
                   <p className="mt-1 text-sm text-ink/70">
-                    {d.tours.hours(x.hours)} · {money(x.price, locale)} {d.tours.perPerson}
+                    {d.tours.hours(x.hours)} · <Money usd={x.price} locale={locale} /> {d.tours.perPerson}
                   </p>
                   <p className="mt-2 text-sm font-semibold text-lagoon">{d.upsell.see} →</p>
                 </div>

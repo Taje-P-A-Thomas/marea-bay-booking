@@ -11,7 +11,7 @@ export async function POST(req: Request) {
     return bad('Invalid JSON')
   }
   const guests = Number(b.guests)
-  const lang = b.lang === 'es' ? 'es' : 'en'
+  const lang = b.lang === 'es' || b.lang === 'fr' ? b.lang : 'en'
   if (!validName(b.name) || !validEmail(b.email)) return bad('Invalid name or email')
   const name = b.name.trim()
   // Optional PayPal (sandbox) payment captured in the browser before booking.

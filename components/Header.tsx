@@ -4,16 +4,22 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import type { Locale } from '@/lib/catalog'
-import { t } from '@/lib/i18n'
+import { currencies, type Currency } from '@/lib/currency'
+import { languageNames, locales, t } from '@/lib/i18n'
+import { setCurrency, useCurrency } from './Currency'
 
 export default function Header({ locale }: { locale: Locale }) {
   const d = t(locale)
   const path = usePathname()
   const [solid, setSolid] = useState(false)
   const [open, setOpen] = useState(false)
-  const other: Locale = locale === 'en' ? 'es' : 'en'
   const [qs, setQs] = useState('')
-  const switchHref = path.replace(/^\/(en|es)/, `/${other}`) + qs
+  const cur = useCurrency()
+  const hrefFor = (l: Locale) => path.replace(/^\/(en|es|fr)/, `/${l}`) + qs
+  const switchLanguage = (l: Locale) => {
+    document.cookie = `mb-lang=${l};path=/;max-age=31536000;samesite=lax`
+    window.location.assign(hrefFor(l))
+  }
   const home = path === `/${locale}`
 
   useEffect(() => setQs(window.location.search), [path])
@@ -83,17 +89,14 @@ export default function Header({ locale }: { locale: Locale }) {
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <a
-            href={switchHref}
-            onClick={() => {
-              document.cookie = `mb-lang=${other};path=/;max-age=31536000;samesite=lax`
-            }}
-            className={`rounded-full border px-3 py-1.5 text-xs font-bold uppercase tracking-wider ${light ? 'border-white/50' : 'border-ink/20'}`}
-            hrefLang={other}
-          >
-            {other}
-            <span className="sr-only">{other === 'es' ? ' · Ver en español' : ' · View in English'}</span>
-          </a>
+          <Prefs
+            locale={locale}
+            cur={cur}
+            light={light}
+            onLanguage={switchLanguage}
+            id="top"
+            className="hidden sm:flex"
+          />
           <Link href={`/${locale}/stay`} className="btn btn-coral hidden !px-4 !py-2 text-sm sm:inline-flex">
             {d.nav.book}
           </Link>
@@ -114,11 +117,64 @@ export default function Header({ locale }: { locale: Locale }) {
               {l.label}
             </Link>
           ))}
-          <Link href={`/${locale}/stay`} onClick={() => setOpen(false)} className="btn btn-coral mt-2 w-full">
+          <Prefs
+            locale={locale}
+            cur={cur}
+            light={false}
+            onLanguage={switchLanguage}
+            id="menu"
+            className="mt-2 flex sm:hidden"
+          />
+          <Link href={`/${locale}/stay`} onClick={() => setOpen(false)} className="btn btn-coral mt-3 w-full">
             {d.nav.book}
           </Link>
         </nav>
       )}
     </header>
+  )
+}
+
+// Language and currency pickers. Native selects keep them keyboard and
+// screen-reader friendly on every device.
+function Prefs({
+  locale,
+  cur,
+  light,
+  onLanguage,
+  id,
+  className = '',
+}: {
+  locale: Locale
+  cur: Currency
+  light: boolean
+  onLanguage: (l: Locale) => void
+  id: string
+  className?: string
+}) {
+  const d = t(locale)
+  const box = `rounded-full border bg-transparent py-1.5 pl-3 pr-7 text-xs font-bold uppercase tracking-wider ${light ? 'border-white/50 text-white [&>option]:text-ink' : 'border-ink/20 text-ink'}`
+  return (
+    <div className={`items-center gap-2 ${className}`}>
+      <label className="sr-only" htmlFor={`lang-${id}`}>
+        {d.prefs.language}
+      </label>
+      <select id={`lang-${id}`} className={box} value={locale} onChange={(e) => onLanguage(e.target.value as Locale)}>
+        {locales.map((l) => (
+          <option key={l} value={l} lang={l}>
+            {l.toUpperCase()} · {languageNames[l]}
+          </option>
+        ))}
+      </select>
+      <label className="sr-only" htmlFor={`cur-${id}`}>
+        {d.prefs.currency}
+      </label>
+      <select id={`cur-${id}`} className={box} value={cur} onChange={(e) => setCurrency(e.target.value as Currency)}>
+        {currencies.map((c) => (
+          <option key={c} value={c}>
+            {c}
+          </option>
+        ))}
+      </select>
+    </div>
   )
 }

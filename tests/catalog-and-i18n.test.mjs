@@ -24,16 +24,17 @@ test('rooms and tours have unique slugs and sensible numbers', () => {
   assert.equal(tourBySlug(tours[0].slug), tours[0])
 })
 
-test('every room and tour has English and Spanish text', () => {
+test('every room and tour has English, Spanish and French text', () => {
   for (const item of [...rooms, ...tours]) {
     for (const key of ['name', 'blurb']) {
       assert.ok(item[key].en.length > 0, `${item.slug} ${key} en`)
       assert.ok(item[key].es.length > 0, `${item.slug} ${key} es`)
+      assert.ok(item[key].fr.length > 0, `${item.slug} ${key} fr`)
     }
   }
 })
 
-test('English and Spanish dictionaries have the same keys', () => {
+test('Spanish and French dictionaries have the same keys as English', () => {
   const shape = (o) =>
     Object.fromEntries(
       Object.entries(o).map(([k, v]) => [
@@ -48,12 +49,15 @@ test('English and Spanish dictionaries have the same keys', () => {
       ]),
     )
   assert.deepEqual(shape(dict.es), shape(dict.en))
+  assert.deepEqual(shape(dict.fr), shape(dict.en))
 })
 
 test('locales', () => {
-  assert.deepEqual(locales, ['en', 'es'])
+  assert.deepEqual(locales, ['en', 'es', 'fr'])
   assert.equal(isLocale('es'), true)
-  assert.equal(isLocale('fr'), false)
+  assert.equal(isLocale('fr'), true)
+  assert.equal(isLocale('de'), false)
+  assert.equal(t('fr'), dict.fr)
   assert.equal(t('es'), dict.es)
 })
 
@@ -68,15 +72,26 @@ test('counts are singular and plural in both languages', () => {
   assert.notEqual(t('es').search.nights(1), t('es').search.nights(2).replace('2', '1'))
 })
 
-test('money is whole US dollars in each language', () => {
+test('money is whole US dollars by default in each language', () => {
   assert.equal(money(1234, 'en'), '$1,234')
   // Latin American Spanish writes the currency as "USD 1,234".
   assert.match(money(1234, 'es'), /^(USD|US\$|\$)\s?1[.,]234$/)
   assert.doesNotMatch(money(1234.6, 'en'), /\./)
+  assert.match(money(1234, 'fr'), /^1\s234\s\$US$/)
+})
+
+test('other currencies show an approximate conversion', () => {
+  assert.match(money(100, 'en', 'JMD'), /^≈ JMD\s?15,950$/)
+  assert.match(money(100, 'en', 'EUR'), /^≈ €94$/)
+  assert.match(money(100, 'fr', 'EUR'), /^≈ 94\s€$/)
+  assert.match(money(100, 'en', 'GBP'), /^≈ £78$/)
+  assert.match(money(100, 'en', 'CAD'), /^≈ CA\$144$/)
 })
 
 test('long dates read the same calendar day in both languages', () => {
   assert.equal(longDate('2027-01-08', 'en'), 'Fri, Jan 8')
   const es = longDate('2027-01-08', 'es').toLowerCase()
   assert.ok(es.includes('8') && es.includes('ene'), es)
+  const fr = longDate('2027-01-08', 'fr').toLowerCase()
+  assert.ok(fr.includes('8') && fr.includes('janv'), fr)
 })

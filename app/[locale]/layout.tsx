@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { notFound } from 'next/navigation'
 import '../globals.css'
 import Header from '@/components/Header'
-import { isLocale, locales, t } from '@/lib/i18n'
+import { isLocale, locales, ogLocale, t } from '@/lib/i18n'
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }))
@@ -20,11 +20,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       title: `Marea Bay — ${d.hero.title}`,
       description: d.hero.sub,
       images: ['/og.jpg'],
-      locale: l === 'es' ? 'es_419' : 'en_US',
+      locale: ogLocale[l],
+      alternateLocale: locales.filter((x) => x !== l).map((x) => ogLocale[x]),
       type: 'website',
     },
     twitter: { card: 'summary_large_image', images: ['/og.jpg'] },
-    alternates: { languages: { en: '/en', es: '/es' } },
+    alternates: { languages: { en: '/en', es: '/es', fr: '/fr', 'x-default': '/en' } },
   }
 }
 

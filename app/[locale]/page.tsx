@@ -2,12 +2,13 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { rooms, tours } from '@/lib/catalog'
 import { todayAtHotel } from '@/lib/dates'
-import { isLocale, money, t } from '@/lib/i18n'
+import { isLocale, t } from '@/lib/i18n'
 import Scene from '@/components/Scene'
 import SearchBar from '@/components/SearchBar'
 import Reveal from '@/components/Reveal'
 import TonightStrip from '@/components/TonightStrip'
 import { Amenities, Faq, Stats, Where } from '@/components/HomeExtras'
+import { Money } from '@/components/Currency'
 
 export const dynamic = 'force-dynamic'
 
@@ -75,8 +76,11 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                     </p>
                   </div>
                   <p className="shrink-0 text-right text-sm text-ink/70">
-                    {d.rooms.from} <span className="block font-serif text-2xl text-ink">{money(r.price, locale)}</span>/{' '}
-                    {d.rooms.night}
+                    {d.rooms.from}{' '}
+                    <span className="block font-serif text-2xl text-ink">
+                      <Money usd={r.price} locale={locale} />
+                    </span>
+                    / {d.rooms.night}
                   </p>
                 </div>
               </Link>
@@ -110,7 +114,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                 <div className="p-4 sm:p-5">
                   <h3 className="font-serif text-lg leading-tight sm:text-xl">{x.name[locale]}</h3>
                   <p className="mt-2 text-sm text-ink/70">
-                    {d.tours.hours(x.hours)} · {money(x.price, locale)} {d.tours.perPerson}
+                    {d.tours.hours(x.hours)} · <Money usd={x.price} locale={locale} /> {d.tours.perPerson}
                   </p>
                 </div>
               </Link>

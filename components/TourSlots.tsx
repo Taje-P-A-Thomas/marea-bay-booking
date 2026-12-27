@@ -1,13 +1,14 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { motion } from 'motion/react'
 import type { Locale, Tour } from '@/lib/catalog'
-import { addDays } from '@/lib/dates'
-import { longDate, money, t } from '@/lib/i18n'
+import { addDays, hotelTimeInZone } from '@/lib/dates'
+import { intlTag, longDate, t } from '@/lib/i18n'
 import { tourQuote } from '@/lib/pricing'
 import { useLive } from '@/lib/useLive'
+import { Money } from '@/components/Currency'
 
 type Slot = { day: string; time: string; left: number }
 
@@ -34,6 +35,13 @@ export default function TourSlots({
   const live = sel && data?.slots.find((s) => s.day === sel.day && s.time === sel.time)
   const fits = live ? live.left >= guests : false
   const q = tourQuote(tour.price, guests)
+  // Departure times are the hotel's; after the page loads, also show the visitor's own clock.
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  )
+  const yours = (s: { day: string; time: string }) => (mounted ? hotelTimeInZone(s.day, s.time, intlTag[locale]) : null)
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
@@ -102,11 +110,18 @@ export default function TourSlots({
       </div>
       <aside className="card-shadow h-fit rounded-3xl bg-white p-6 lg:sticky lg:top-24">
         <p className="font-serif text-3xl">
-          {money(tour.price, locale)} <span className="font-sans text-base text-ink/70">{d.tours.perPerson}</span>
+          <Money usd={tour.price} locale={locale} />{' '}
+          <span className="font-sans text-base text-ink/70">{d.tours.perPerson}</span>
         </p>
         <div className="mt-4 rounded-2xl bg-sand p-3 text-sm">
           <p className="label">{d.tours.pick}</p>
           <p className="font-semibold capitalize">{sel ? `${longDate(sel.day, locale)} · ${sel.time}` : '—'}</p>
+          {sel && (
+            <p className="mt-0.5 text-xs text-ink/70">
+              {d.time.atHotel}
+              {yours(sel) ? ` · ${d.time.yours(yours(sel) as string)}` : ''}
+            </p>
+          )}
         </div>
         <div className="mt-3 flex items-center justify-between rounded-2xl bg-sand p-3">
           <span className="label !mb-0">{d.search.guests}</span>
@@ -131,17 +146,23 @@ export default function TourSlots({
         <div className="mt-5 space-y-1.5 border-t border-ink/10 pt-4 text-sm">
           <p className="flex justify-between">
             <span>
-              {guests} × {money(tour.price, locale)}
+              {guests} × <Money usd={tour.price} locale={locale} />
             </span>
-            <span>{money(q.subtotal, locale)}</span>
+            <span>
+              <Money usd={q.subtotal} locale={locale} />
+            </span>
           </p>
           <p className="flex justify-between text-ink/70">
             <span>{d.book.taxes}</span>
-            <span>{money(q.taxes, locale)}</span>
+            <span>
+              <Money usd={q.taxes} locale={locale} />
+            </span>
           </p>
           <p className="flex justify-between pt-1 text-lg font-semibold">
             <span>{d.book.total}</span>
-            <span>{money(q.total, locale)}</span>
+            <span>
+              <Money usd={q.total} locale={locale} />
+            </span>
           </p>
         </div>
         {sel && live && !fits && <p className="mt-3 text-sm text-coral-deep">{d.tours.seatsLeft(live.left)}</p>}

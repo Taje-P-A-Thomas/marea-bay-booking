@@ -5,9 +5,10 @@ import Link from 'next/link'
 import { AnimatePresence, motion } from 'motion/react'
 import type { Locale, Room } from '@/lib/catalog'
 import { addDays, nightsBetween, toDate } from '@/lib/dates'
-import { money, longDate, t } from '@/lib/i18n'
+import { intlTag, longDate, t } from '@/lib/i18n'
 import { nightlyRate, stayQuote } from '@/lib/pricing'
 import { useLive } from '@/lib/useLive'
+import { Money } from '@/components/Currency'
 
 type Day = { day: string; left: number }
 
@@ -40,7 +41,7 @@ export default function RoomCalendar({ room, locale, today }: { room: Room; loca
   }, [checkIn, checkOut, all])
 
   const quote = checkIn && checkOut ? stayQuote(room.price, checkIn, checkOut) : null
-  const locStr = locale === 'es' ? 'es-419' : 'en-US'
+  const locStr = intlTag[locale]
   const monthLabel = (m: string) =>
     toDate(m + '-01').toLocaleDateString(locStr, { month: 'long', year: 'numeric', timeZone: 'UTC' })
   const weekdays = Array.from({ length: 7 }, (_, i) =>
@@ -178,7 +179,8 @@ export default function RoomCalendar({ room, locale, today }: { room: Room; loca
 
       <aside className="card-shadow h-fit rounded-3xl bg-white p-6 lg:sticky lg:top-24">
         <p className="font-serif text-3xl">
-          {money(room.price, locale)} <span className="font-sans text-base text-ink/70">/ {d.rooms.night}</span>
+          <Money usd={room.price} locale={locale} />{' '}
+          <span className="font-sans text-base text-ink/70">/ {d.rooms.night}</span>
         </p>
         <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
           <div className="rounded-2xl bg-sand p-3">
@@ -221,15 +223,21 @@ export default function RoomCalendar({ room, locale, today }: { room: Room; loca
               <div className="mt-5 space-y-1.5 border-t border-ink/10 pt-4 text-sm">
                 <p className="flex justify-between">
                   <span>{d.search.nights(quote.nights.length)}</span>
-                  <span>{money(quote.subtotal, locale)}</span>
+                  <span>
+                    <Money usd={quote.subtotal} locale={locale} />
+                  </span>
                 </p>
                 <p className="flex justify-between text-ink/70">
                   <span>{d.book.taxes}</span>
-                  <span>{money(quote.taxes, locale)}</span>
+                  <span>
+                    <Money usd={quote.taxes} locale={locale} />
+                  </span>
                 </p>
                 <p className="flex justify-between pt-1 text-lg font-semibold">
                   <span>{d.book.total}</span>
-                  <span>{money(quote.total, locale)}</span>
+                  <span>
+                    <Money usd={quote.total} locale={locale} />
+                  </span>
                 </p>
               </div>
             </motion.div>

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import { roomBySlug, tourBySlug, type Locale } from '@/lib/catalog'
 import { longDate, money, t } from '@/lib/i18n'
+import { Money } from '@/components/Currency'
 
 type B = {
   ref: string
@@ -105,7 +106,7 @@ export default function ManageBooking({ locale }: { locale: Locale }) {
               <h2 className="mt-1 font-serif text-2xl">{item.name[locale]}</h2>
               <p className="capitalize text-ink/70">{when}</p>
               <p className="mt-2 text-sm">
-                {b.guests} {d.book.guests.toLowerCase()} · {money(b.total, locale)}
+                {b.guests} {d.book.guests.toLowerCase()} · <Money usd={b.total} locale={locale} />
               </p>
               <p className="mt-1 text-sm text-ink/70">
                 {b.paid ? d.pay.paid : b.payment_status === 'unverified' ? d.pay.pending : d.pay.atHotel}
@@ -119,13 +120,7 @@ export default function ManageBooking({ locale }: { locale: Locale }) {
             <span
               className={`rounded-full px-3 py-1 text-xs font-bold uppercase ${b.status === 'confirmed' ? 'bg-emerald-100 text-emerald-800' : 'bg-ink/10 text-ink/70'}`}
             >
-              {b.status === 'confirmed'
-                ? locale === 'es'
-                  ? '✓ Confirmada'
-                  : '✓ Confirmed'
-                : locale === 'es'
-                  ? '× Cancelada'
-                  : '× Cancelled'}
+              {b.status === 'confirmed' ? d.manage.badgeConfirmed : d.manage.badgeCancelled}
             </span>
           </div>
           {b.status === 'cancelled' ? (

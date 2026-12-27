@@ -24,3 +24,15 @@ export function monthDays(month: string): string[] {
   const n = new Date(Date.UTC(y, m, 0)).getUTCDate()
   return Array.from({ length: n }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`)
 }
+
+// The hotel keeps Jamaica time, UTC-5 all year (no daylight saving).
+// Turns a departure ("2027-01-08", "09:00") into the visitor's own clock time,
+// or null when their clock already matches the hotel's.
+export function hotelTimeInZone(day: string, time: string, intlTag: string, timeZone?: string): string | null {
+  const at = new Date(`${day}T${time}:00-05:00`)
+  const zone = timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone
+  const opts = { hour: 'numeric', minute: '2-digit', timeZone: zone } as const
+  const mine = at.toLocaleTimeString(intlTag, opts)
+  const hotel = at.toLocaleTimeString(intlTag, { ...opts, timeZone: 'America/Jamaica' })
+  return mine === hotel ? null : mine
+}

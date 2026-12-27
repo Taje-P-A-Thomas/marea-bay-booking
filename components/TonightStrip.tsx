@@ -3,9 +3,10 @@
 import Link from 'next/link'
 import { rooms, type Locale } from '@/lib/catalog'
 import { addDays } from '@/lib/dates'
-import { money, t } from '@/lib/i18n'
+import { t } from '@/lib/i18n'
 import { nightlyRate } from '@/lib/pricing'
 import { useLive } from '@/lib/useLive'
+import { Money } from '@/components/Currency'
 
 // Live count of what is still free tonight, straight from the booking database.
 export default function TonightStrip({ locale, today }: { locale: Locale; today: string }) {
@@ -50,7 +51,10 @@ export default function TonightStrip({ locale, today }: { locale: Locale; today:
                   >
                     {left === undefined ? '…' : d.rooms.left(left)}
                     {!off && left !== undefined && (
-                      <span className="text-ink/70"> · {money(nightlyRate(r.price, today), locale)}</span>
+                      <span className="text-ink/70">
+                        {' '}
+                        · <Money usd={nightlyRate(r.price, today)} locale={locale} />
+                      </span>
                     )}
                   </span>
                 </Link>

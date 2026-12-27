@@ -76,3 +76,12 @@ test('a tour quote is price × guests plus 10% taxes', () => {
   assert.deepEqual(tourQuote(75, 3), { subtotal: 225, taxes: 23, total: 248 })
   assert.deepEqual(tourQuote(95, 1), { subtotal: 95, taxes: 10, total: 105 })
 })
+
+test('departure times convert from Jamaica time to the visitor clock', async () => {
+  const { hotelTimeInZone } = await import('../lib/dates.ts')
+  assert.equal(hotelTimeInZone('2027-01-08', '09:00', 'en-US', 'America/Jamaica'), null)
+  assert.equal(hotelTimeInZone('2027-01-08', '09:00', 'en-US', 'America/Bogota'), null)
+  assert.equal(hotelTimeInZone('2027-01-08', '09:00', 'en-US', 'Europe/London'), '2:00 PM')
+  assert.equal(hotelTimeInZone('2027-07-08', '09:00', 'en-US', 'America/Toronto'), '10:00 AM')
+  assert.equal(hotelTimeInZone('2027-01-08', '19:00', 'fr-FR', 'Europe/Paris'), '1:00')
+})

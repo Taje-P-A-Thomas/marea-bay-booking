@@ -4,11 +4,12 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { roomBySlug, tourBySlug, type Locale } from '@/lib/catalog'
-import { longDate, money, t } from '@/lib/i18n'
+import { longDate, t } from '@/lib/i18n'
 import { stayQuote, tourQuote } from '@/lib/pricing'
 import Scene from './Scene'
 import PayPalButtons, { paypalEnabled } from './PayPalButtons'
 import { availabilityUrl, bookingBody, hasRoomFor, postBooking, type BookingParams } from '@/lib/bookingRequest'
+import { Money, PayInNote } from '@/components/Currency'
 
 export type { BookingParams }
 
@@ -147,7 +148,7 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
           <p className="font-mono text-3xl font-bold tracking-widest text-lagoon">{done.ref}</p>
           <p className="mt-2 text-sm text-ink/70">{d.book.saved}</p>
           <p className="mt-4 font-semibold">
-            {d.book.total}: {money(done.total, locale)} ·{' '}
+            {d.book.total}: <Money usd={done.total} locale={locale} /> ·{' '}
             <span className="font-normal text-ink/70">{payNote(Boolean(done.paid), done.paymentStatus)}</span>
           </p>
           {(done.paid || done.paymentStatus === 'unverified') && done.paypalOrderId && (
@@ -400,13 +401,17 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
               <details className="text-ink/70">
                 <summary className="flex cursor-pointer justify-between">
                   <span>{d.book.nightly}</span>
-                  <span>{money(quote.subtotal, locale)}</span>
+                  <span>
+                    <Money usd={quote.subtotal} locale={locale} />
+                  </span>
                 </summary>
                 <ul className="mt-2 space-y-1 pl-2">
                   {stay.nights.map((n) => (
                     <li key={n.date} className="flex justify-between capitalize">
                       <span>{longDate(n.date, locale)}</span>
-                      <span>{money(n.rate, locale)}</span>
+                      <span>
+                        <Money usd={n.rate} locale={locale} />
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -415,17 +420,24 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
             {!stay && (
               <p className="flex justify-between">
                 <span>{d.book.subtotal}</span>
-                <span>{money(quote.subtotal, locale)}</span>
+                <span>
+                  <Money usd={quote.subtotal} locale={locale} />
+                </span>
               </p>
             )}
             <p className="flex justify-between text-ink/70">
               <span>{d.book.taxes}</span>
-              <span>{money(quote.taxes, locale)}</span>
+              <span>
+                <Money usd={quote.taxes} locale={locale} />
+              </span>
             </p>
             <p className="flex justify-between pt-1 text-lg font-semibold">
               <span>{d.book.total}</span>
-              <span>{money(quote.total, locale)}</span>
+              <span>
+                <Money usd={quote.total} locale={locale} />
+              </span>
             </p>
+            <PayInNote usd={quote.total} locale={locale} />
           </div>
           <p className="mt-3 text-xs text-ink/70">
             {paypalEnabled && method === 'paypal' ? d.pay.paypal : d.book.payAtHotel}

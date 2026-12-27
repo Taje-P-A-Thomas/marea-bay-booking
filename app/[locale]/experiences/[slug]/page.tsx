@@ -2,9 +2,10 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { tourBySlug, tours } from '@/lib/catalog'
 import { isISODate, todayAtHotel } from '@/lib/dates'
-import { isLocale, locales, money, t } from '@/lib/i18n'
+import { isLocale, locales, t } from '@/lib/i18n'
 import Scene from '@/components/Scene'
 import TourSlots from '@/components/TourSlots'
+import { Money } from '@/components/Currency'
 
 export const dynamic = 'force-dynamic'
 
@@ -51,7 +52,7 @@ export default async function TourPage({
         <ul className="mt-5 flex flex-wrap gap-2 text-sm">
           <li className="rounded-full bg-white px-3 py-1.5 card-shadow">{d.tours.hours(tour.hours)}</li>
           <li className="rounded-full bg-white px-3 py-1.5 card-shadow">
-            {money(tour.price, locale)} {d.tours.perPerson}
+            <Money usd={tour.price} locale={locale} /> {d.tours.perPerson}
           </li>
           <li className="rounded-full bg-white px-3 py-1.5 card-shadow">
             {d.tours.level}: {tour.level[locale]}
