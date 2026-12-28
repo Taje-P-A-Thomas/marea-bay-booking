@@ -82,6 +82,7 @@ export const es: Dict = {
     atHotel: 'Pagar en el hotel',
     atHotelNote: 'Nada que pagar ahora. Pagas al hacer el check-out.',
     paypal: 'Pagar ahora con PayPal (sandbox de prueba)',
+    choice: 'Paga en el hotel, o ahora con PayPal (sandbox de prueba)',
     paypalNote: 'Solo sandbox: usa una cuenta de prueba de PayPal sandbox. No se mueve dinero real.',
     sandboxNote: 'Los pagos con tarjeta usan el sandbox de prueba de PayPal cuando esté conectado.',
     demo: 'Demo conceptual: PayPal funciona en sandbox de prueba, así que no se cobra dinero real. Usa datos de ejemplo, no información personal real.',

@@ -80,6 +80,7 @@ export const en = {
     atHotel: 'Pay at the hotel',
     atHotelNote: 'Nothing to pay now. Settle up when you check out.',
     paypal: 'Pay now with PayPal (test sandbox)',
+    choice: 'Pay at the hotel, or now with PayPal (test sandbox)',
     paypalNote: 'Sandbox only: use a PayPal sandbox test account. No real money moves.',
     sandboxNote: 'Card payments use PayPal’s test sandbox once it’s connected.',
     demo: 'Concept demo: PayPal runs in test sandbox, so no real money is taken. Please use sample details, not real personal information.',

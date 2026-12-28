@@ -82,6 +82,7 @@ export const fr: Dict = {
     atHotel: 'Payer à l’hôtel',
     atHotelNote: 'Rien à payer maintenant. Vous réglez au départ.',
     paypal: 'Payer maintenant avec PayPal (sandbox de test)',
+    choice: 'Payez à l’hôtel, ou maintenant avec PayPal (sandbox de test)',
     paypalNote: 'Sandbox uniquement : utilisez un compte de test PayPal sandbox. Aucun argent réel ne circule.',
     sandboxNote: 'Les paiements par carte passent par la sandbox de test PayPal une fois connectée.',
     demo: 'Démo conceptuelle : PayPal fonctionne en sandbox de test, aucun argent réel n’est débité. Utilisez des données d’exemple, pas de vraies informations personnelles.',

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
+import { isPaypalEnabled } from '@/lib/paypal'
 import { AnimatePresence, motion } from 'motion/react'
 import type { Locale, Room } from '@/lib/catalog'
 import { addDays, nightsBetween, toDate } from '@/lib/dates'
@@ -253,8 +254,10 @@ export default function RoomCalendar({ room, locale, today }: { room: Room; loca
         >
           {d.nav.book}
         </Link>
-        <p className="mt-3 text-center text-xs text-ink/70">{d.book.payAtHotel}</p>
+        <p className="mt-3 text-center text-xs text-ink/70">{paypalOn ? d.pay.choice : d.book.payAtHotel}</p>
       </aside>
     </div>
   )
 }
+
+const paypalOn = isPaypalEnabled(process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID)

@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { isPaypalEnabled } from '@/lib/paypal'
 import { useState, useSyncExternalStore } from 'react'
 import { motion } from 'motion/react'
 import type { Locale, Tour } from '@/lib/catalog'
@@ -177,8 +178,10 @@ export default function TourSlots({
         >
           {d.nav.book}
         </Link>
-        <p className="mt-3 text-center text-xs text-ink/70">{d.book.payAtHotel}</p>
+        <p className="mt-3 text-center text-xs text-ink/70">{paypalOn ? d.pay.choice : d.book.payAtHotel}</p>
       </aside>
     </div>
   )
 }
+
+const paypalOn = isPaypalEnabled(process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID)

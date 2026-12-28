@@ -440,7 +440,13 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
             <PayInNote usd={quote.total} locale={locale} />
           </div>
           <p className="mt-3 text-xs text-ink/70">
-            {paypalEnabled && method === 'paypal' ? d.pay.paypal : d.book.payAtHotel}
+            {!paypalEnabled
+              ? d.book.payAtHotel
+              : step < 2
+                ? d.pay.choice
+                : method === 'paypal'
+                  ? d.pay.paypal
+                  : d.book.payAtHotel}
           </p>
         </div>
       </aside>
