@@ -113,7 +113,7 @@ export default function PayPalButtons({
           {loadingText}
         </p>
       )}
-      {status === 'failed' && <p className="rounded-2xl bg-coral/10 p-3 text-sm text-coral-deep">{failedText}</p>}
+      {status === 'failed' && <p className="notice notice-error">{failedText}</p>}
       <div ref={box} id="paypal-buttons" className="paypal-buttons" data-testid="paypal-buttons" />
     </div>
   )

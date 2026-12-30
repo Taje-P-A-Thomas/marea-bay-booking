@@ -10,8 +10,19 @@
   --color-lagoon: #0f766e;
   --color-deep: #0b3b3c;
   --color-coral: #f9735b;
-  --color-coral-deep: #cf3d25; /* coral dark enough for white or small text (WCAG AA) */
+  --color-coral-deep: #cf3d25; /* coral dark enough for white or small text (WCAG AA); the wordmark */
   --color-ink: #15201f;
+  /* Colour roles. One warm sunset orange for the main action on every page (5.2:1 with white),
+     kept apart from the error red; green for confirmed, amber for "last rooms" and anything that
+     needs a look, red only for errors and cancelling. Calm teal and sand carry the rest. */
+  --color-sunset: #c2410c;
+  --color-sunset-dark: #9a3412;
+  --color-alert: #b91c1c;
+  --color-alert-soft: #fef2f2;
+  --color-attention: #92400e;
+  --color-attention-soft: #fffbeb;
+  --color-success: #047857;
+  --color-success-soft: #ecfdf5;
 }
 
 html {
@@ -79,16 +90,31 @@ body {
 .btn:active {
   transform: scale(0.98);
 }
-.btn-coral {
-  background: var(--color-coral-deep);
+.btn-primary {
+  background: var(--color-sunset);
   color: white;
-  box-shadow: 0 10px 24px -10px rgba(207, 61, 37, 0.7);
+  box-shadow: 0 10px 24px -10px rgba(194, 65, 12, 0.7);
 }
-.btn-coral:hover {
-  background: #b5331d;
+.btn-primary:hover {
+  background: var(--color-sunset-dark);
 }
-.btn-coral:disabled {
-  opacity: 0.5;
+/* Not ready yet: a calm neutral that still reads (5.9:1), never a faded orange. */
+.btn-primary:disabled,
+.btn-primary[aria-disabled='true'] {
+  background: #e9e2d4;
+  color: rgba(21, 32, 31, 0.72);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.btn-danger {
+  background: var(--color-alert);
+  color: white;
+}
+.btn-danger:hover {
+  background: #991b1b;
+}
+.btn-danger:disabled {
+  opacity: 0.6;
   cursor: not-allowed;
 }
 .btn-line {
@@ -96,6 +122,52 @@ body {
 }
 .btn-line:hover {
   background: rgba(21, 32, 31, 0.05);
+}
+.notice {
+  border-radius: 1rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+}
+.notice-error {
+  background: var(--color-alert-soft);
+  color: var(--color-alert);
+}
+.notice-pending {
+  background: var(--color-attention-soft);
+  color: var(--color-attention);
+}
+.notice-success {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+.notice-info {
+  background: var(--color-sand);
+  color: rgba(21, 32, 31, 0.8);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.chip-success {
+  background: #d1fae5;
+  color: #065f46;
+}
+.chip-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+.chip-neutral {
+  background: rgba(21, 32, 31, 0.08);
+  color: rgba(21, 32, 31, 0.75);
+}
+.chip-error {
+  background: #fee2e2;
+  color: #991b1b;
 }
 .field {
   width: 100%;

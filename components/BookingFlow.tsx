@@ -6,10 +6,12 @@ import { AnimatePresence, motion } from 'motion/react'
 import { roomBySlug, tourBySlug, type Locale } from '@/lib/catalog'
 import { longDate, t } from '@/lib/i18n'
 import { stayQuote, tourQuote } from '@/lib/pricing'
-import Scene from './Scene'
+import BookingDone from './BookingDone'
+import BookingSummary from './BookingSummary'
 import PayPalButtons, { paypalEnabled } from './PayPalButtons'
 import { availabilityUrl, bookingBody, hasRoomFor, postBooking, type BookingParams } from '@/lib/bookingRequest'
-import { Money, PayInNote } from '@/components/Currency'
+import { getToken, useAccount } from '@/lib/client/session'
+import { accountText } from '@/lib/dict/account'
 
 export type { BookingParams }
 
@@ -30,6 +32,21 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
   } | null>(null)
   const [method, setMethod] = useState<'hotel' | 'paypal'>('hotel')
   const [paidOrder, setPaidOrder] = useState<string | null>(null)
+  // Signed in: the details start from the account and the booking joins it. The shared demo guest
+  // books under its sample name and email (the server sets them), so the fields are fixed.
+  const { account } = useAccount()
+  const a = accountText[locale]
+  const demoGuest = account?.demo === true && account.role === 'guest'
+  useEffect(() => {
+    if (!account || account.role !== 'guest') return
+    if (account.demo) {
+      setName(account.name)
+      setEmail(account.email)
+    } else {
+      setName((n) => n || account.name)
+      setEmail((e) => e || account.email)
+    }
+  }, [account])
 
   // Keep the booking in progress (step, details, way to pay, a PayPal payment
   // already made, or the confirmation) for this tab, so switching EN/ES, which
@@ -86,7 +103,7 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
     setState('sending')
     const body = bookingBody(p, { name, email, locale }, paypalOrderId)
     try {
-      const out = await postBooking(body)
+      const out = await postBooking(body, fetch, getToken())
       if (out.status === 'sold') return setState(paypalOrderId ? 'paidSold' : 'sold')
       if (out.status === 'error') return setState(paypalOrderId ? 'paidError' : 'error')
       const res = out.booking
@@ -123,52 +140,17 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
   const payNote = (on: boolean, status?: string | null) =>
     on ? d.pay.paid : status === 'unverified' ? d.pay.pending : d.book.payAtHotel
 
-  if (done) {
+  if (done)
     return (
-      <motion.div
-        initial={{ opacity: 0, scale: 0.96 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="card-shadow mx-auto max-w-xl overflow-hidden rounded-3xl bg-white text-center"
-      >
-        <Scene {...item.scene} id="done" className="h-40 w-full" />
-        <div className="p-8">
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ type: 'spring', delay: 0.2 }}
-            className="mx-auto -mt-16 grid h-16 w-16 place-items-center rounded-full bg-lagoon text-3xl text-white ring-8 ring-white"
-          >
-            ✓
-          </motion.div>
-          <h2 className="mt-4 font-serif text-3xl">{d.book.done}</h2>
-          <p className="mt-2 text-ink/70">
-            {item.name[locale]} · {when}
-          </p>
-          <p className="label mt-6">{d.book.ref}</p>
-          <p className="font-mono text-3xl font-bold tracking-widest text-lagoon">{done.ref}</p>
-          <p className="mt-2 text-sm text-ink/70">{d.book.saved}</p>
-          <p className="mt-4 font-semibold">
-            {d.book.total}: <Money usd={done.total} locale={locale} /> ·{' '}
-            <span className="font-normal text-ink/70">{payNote(Boolean(done.paid), done.paymentStatus)}</span>
-          </p>
-          {(done.paid || done.paymentStatus === 'unverified') && done.paypalOrderId && (
-            <p className="mt-1 text-xs text-ink/70">
-              {d.pay.order}: <span className="font-mono">{done.paypalOrderId}</span>
-            </p>
-          )}
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link href={`/${locale}/manage`} className="btn btn-coral">
-              {d.book.manage}
-            </Link>
-            <Link href={`/${locale}`} className="btn btn-line">
-              {d.book.home}
-            </Link>
-          </div>
-        </div>
-      </motion.div>
+      <BookingDone
+        locale={locale}
+        item={item}
+        when={when}
+        done={done}
+        signedIn={account?.role === 'guest'}
+        payNote={payNote(Boolean(done.paid), done.paymentStatus)}
+      />
     )
-  }
-
   return (
     <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
       <div className="card-shadow rounded-3xl bg-white p-6 sm:p-8">
@@ -209,7 +191,7 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
                     <dd className="font-semibold">{p.guests}</dd>
                   </div>
                 </dl>
-                <button className="btn btn-coral mt-8" onClick={() => setStep(1)}>
+                <button className="btn btn-primary mt-8" onClick={() => setStep(1)}>
                   {d.book.continue}
                 </button>
               </div>
@@ -221,15 +203,17 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
                   if (detailsOk) setStep(2)
                 }}
               >
-                <p className="mb-5 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">
-                  {paypalEnabled ? d.pay.demo : d.book.demo}
-                </p>
+                <p className="notice notice-pending mb-5">{paypalEnabled ? d.pay.demo : d.book.demo}</p>
+                {account?.role === 'guest' && (
+                  <p className="notice notice-info mb-5">{demoGuest ? a.demoBooking : a.bookingAs(account.name)}</p>
+                )}
                 <label className="block">
                   <span className="label">{d.book.name}</span>
                   <input
                     className="field"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
+                    readOnly={demoGuest}
                     autoComplete="off"
                     required
                     minLength={2}
@@ -244,6 +228,7 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
+                    readOnly={demoGuest}
                     autoComplete="off"
                     required
                     maxLength={120}
@@ -254,7 +239,7 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
                   <button type="button" className="btn btn-line" onClick={() => setStep(0)}>
                     {d.book.back}
                   </button>
-                  <button className="btn btn-coral" disabled={!detailsOk}>
+                  <button className="btn btn-primary" disabled={!detailsOk}>
                     {d.book.continue}
                   </button>
                 </div>
@@ -314,20 +299,14 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
                 ) : (
                   <p className="mt-4 text-xs text-ink/70">{d.pay.sandboxNote}</p>
                 )}
-                {state === 'sold' && (
-                  <p className="mt-4 rounded-2xl bg-coral/10 p-3 text-sm text-coral-deep">{d.book.soldOut}</p>
-                )}
-                {state === 'error' && (
-                  <p className="mt-4 rounded-2xl bg-coral/10 p-3 text-sm text-coral-deep">{d.book.error}</p>
-                )}
-                {state === 'payError' && (
-                  <p className="mt-4 rounded-2xl bg-coral/10 p-3 text-sm text-coral-deep">{d.pay.error}</p>
-                )}
+                {state === 'sold' && <p className="notice notice-pending mt-4">{d.book.soldOut}</p>}
+                {state === 'error' && <p className="notice notice-error mt-4">{d.book.error}</p>}
+                {state === 'payError' && <p className="notice notice-error mt-4">{d.pay.error}</p>}
                 {state === 'payCancelled' && (
                   <p className="mt-4 rounded-2xl bg-sand p-3 text-sm text-ink/80">{d.pay.cancelled}</p>
                 )}
                 {(state === 'paidSold' || state === 'paidError') && (
-                  <p className="mt-4 rounded-2xl bg-coral/10 p-3 text-sm text-coral-deep">
+                  <p className="notice notice-error mt-4">
                     {state === 'paidSold' ? d.pay.paidSoldOut : d.pay.paidError}
                     {paidOrder && (
                       <span className="mt-1 block text-xs">
@@ -337,12 +316,12 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
                   </p>
                 )}
                 {state === 'paidError' && paidOrder && (
-                  <button className="btn btn-coral mt-3" onClick={() => confirm(paidOrder)}>
+                  <button className="btn btn-primary mt-3" onClick={() => confirm(paidOrder)}>
                     {d.pay.retry}
                   </button>
                 )}
                 {state === 'paidSold' && (
-                  <Link href={`/${locale}`} className="btn btn-coral mt-3">
+                  <Link href={`/${locale}`} className="btn btn-primary mt-3">
                     {d.book.home}
                   </Link>
                 )}
@@ -377,7 +356,7 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
                       {d.book.back}
                     </button>
                     <button
-                      className="btn btn-coral"
+                      className="btn btn-primary"
                       onClick={() => confirm()}
                       disabled={state === 'sending' || state === 'sold'}
                     >
@@ -391,65 +370,22 @@ export default function BookingFlow({ locale, p }: { locale: Locale; p: BookingP
         </AnimatePresence>
       </div>
 
-      <aside className="card-shadow h-fit overflow-hidden rounded-3xl bg-white lg:sticky lg:top-24">
-        <Scene {...item.scene} id="sum" className="h-36 w-full" label={item.name[locale]} />
-        <div className="p-6 text-sm">
-          <p className="font-serif text-xl">{item.name[locale]}</p>
-          <p className="mt-1 capitalize text-ink/70">{when}</p>
-          <div className="mt-4 space-y-1.5 border-t border-ink/10 pt-4">
-            {stay && (
-              <details className="text-ink/70">
-                <summary className="flex cursor-pointer justify-between">
-                  <span>{d.book.nightly}</span>
-                  <span>
-                    <Money usd={quote.subtotal} locale={locale} />
-                  </span>
-                </summary>
-                <ul className="mt-2 space-y-1 pl-2">
-                  {stay.nights.map((n) => (
-                    <li key={n.date} className="flex justify-between capitalize">
-                      <span>{longDate(n.date, locale)}</span>
-                      <span>
-                        <Money usd={n.rate} locale={locale} />
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            )}
-            {!stay && (
-              <p className="flex justify-between">
-                <span>{d.book.subtotal}</span>
-                <span>
-                  <Money usd={quote.subtotal} locale={locale} />
-                </span>
-              </p>
-            )}
-            <p className="flex justify-between text-ink/70">
-              <span>{d.book.taxes}</span>
-              <span>
-                <Money usd={quote.taxes} locale={locale} />
-              </span>
-            </p>
-            <p className="flex justify-between pt-1 text-lg font-semibold">
-              <span>{d.book.total}</span>
-              <span>
-                <Money usd={quote.total} locale={locale} />
-              </span>
-            </p>
-            <PayInNote usd={quote.total} locale={locale} />
-          </div>
-          <p className="mt-3 text-xs text-ink/70">
-            {!paypalEnabled
-              ? d.book.payAtHotel
-              : step < 2
-                ? d.pay.choice
-                : method === 'paypal'
-                  ? d.pay.paypal
-                  : d.book.payAtHotel}
-          </p>
-        </div>
-      </aside>
+      <BookingSummary
+        locale={locale}
+        item={item}
+        when={when}
+        quote={quote}
+        stay={stay}
+        note={
+          !paypalEnabled
+            ? d.book.payAtHotel
+            : step < 2
+              ? d.pay.choice
+              : method === 'paypal'
+                ? d.pay.paypal
+                : d.book.payAtHotel
+        }
+      />
     </div>
   )
 }

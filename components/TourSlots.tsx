@@ -97,7 +97,7 @@ export default function TourSlots({
                     >
                       <span className="block font-semibold">{s.time}</span>
                       <span
-                        className={`block text-xs ${active ? 'text-white/80' : s.left <= 3 && s.left > 0 ? 'text-coral-deep' : 'text-ink/70'}`}
+                        className={`block text-xs ${active ? 'text-white' : s.left <= 3 && s.left > 0 ? 'text-amber-800' : 'text-ink/70'}`}
                       >
                         {d.tours.seatsLeft(s.left)}
                       </span>
@@ -166,7 +166,7 @@ export default function TourSlots({
             </span>
           </p>
         </div>
-        {sel && live && !fits && <p className="mt-3 text-sm text-coral-deep">{d.tours.seatsLeft(live.left)}</p>}
+        {sel && live && !fits && <p className="mt-3 text-sm text-amber-800">{d.tours.seatsLeft(live.left)}</p>}
         <Link
           href={
             sel && fits
@@ -174,7 +174,7 @@ export default function TourSlots({
               : '#'
           }
           aria-disabled={!fits}
-          className={`btn btn-coral mt-5 w-full ${fits ? '' : 'pointer-events-none opacity-50'}`}
+          className={`btn btn-primary mt-5 w-full ${fits ? '' : 'pointer-events-none'}`}
         >
           {d.nav.book}
         </Link>

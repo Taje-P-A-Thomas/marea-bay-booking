@@ -95,7 +95,7 @@ export function Where({ locale }: { locale: Locale }) {
               <li key={name} className="flex items-center justify-between py-3">
                 <span className="flex items-center gap-3">
                   <span
-                    className={`grid h-7 w-7 place-items-center rounded-full text-xs font-bold text-white ${i === 0 ? 'bg-coral' : 'bg-lagoon'}`}
+                    className={`grid h-7 w-7 place-items-center rounded-full text-xs font-bold text-white ${i === 0 ? 'bg-coral-deep' : 'bg-lagoon'}`}
                   >
                     {i === 0 ? '★' : i}
                   </span>

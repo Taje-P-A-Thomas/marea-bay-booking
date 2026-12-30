@@ -42,14 +42,20 @@ export type BookingResult = {
   paypalOrderId?: string | null
 }
 
-/** Posts the booking. 409 means someone took the last spot; any other failure is an error. */
+/**
+ * Posts the booking (with the session token when signed in, so it joins the account).
+ * 409 means someone took the last spot; any other failure is an error.
+ */
 export async function postBooking(
   body: ReturnType<typeof bookingBody>,
   fetchImpl: typeof fetch = fetch,
+  token?: string | null,
 ): Promise<{ status: 'ok'; booking: BookingResult } | { status: 'sold' } | { status: 'error' }> {
+  const headers: Record<string, string> = { 'content-type': 'application/json' }
+  if (token) headers.authorization = `Bearer ${token}`
   const r = await fetchImpl('/api/bookings', {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers,
     body: JSON.stringify(body),
   })
   if (r.status === 409) return { status: 'sold' }

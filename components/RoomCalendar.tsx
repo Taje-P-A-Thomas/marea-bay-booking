@@ -111,7 +111,7 @@ export default function RoomCalendar({ room, locale, today }: { room: Room; loca
                 )}
                 {!past && (
                   <span
-                    className={`absolute right-1 top-1 h-1.5 w-1.5 rounded-full ${full ? 'bg-ink/20' : low ? 'bg-coral' : 'bg-emerald-500'}`}
+                    className={`absolute right-1 top-1 h-1.5 w-1.5 rounded-full ${full ? 'bg-ink/20' : low ? 'bg-amber-500' : 'bg-emerald-500'}`}
                   />
                 )}
               </button>
@@ -162,7 +162,7 @@ export default function RoomCalendar({ room, locale, today }: { room: Room; loca
             {d.calendar.legend.free}
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-coral" />
+            <span className="h-2 w-2 rounded-full bg-amber-500" />
             {d.calendar.legend.low}
           </span>
           <span className="flex items-center gap-1.5">
@@ -244,13 +244,13 @@ export default function RoomCalendar({ room, locale, today }: { room: Room; loca
             </motion.div>
           )}
         </AnimatePresence>
-        {checkIn && checkOut && !rangeOk && <p className="mt-3 text-sm text-coral-deep">{d.book.soldOut}</p>}
+        {checkIn && checkOut && !rangeOk && <p className="mt-3 text-sm text-amber-800">{d.book.soldOut}</p>}
         <Link
           href={
             rangeOk ? `/${locale}/book?kind=room&item=${room.slug}&in=${checkIn}&out=${checkOut}&guests=${guests}` : '#'
           }
           aria-disabled={!rangeOk}
-          className={`btn btn-coral mt-5 w-full ${rangeOk ? '' : 'pointer-events-none opacity-50'}`}
+          className={`btn btn-primary mt-5 w-full ${rangeOk ? '' : 'pointer-events-none'}`}
         >
           {d.nav.book}
         </Link>

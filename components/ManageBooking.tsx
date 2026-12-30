@@ -5,6 +5,8 @@ import { motion } from 'motion/react'
 import { roomBySlug, tourBySlug, type Locale } from '@/lib/catalog'
 import { longDate, money, t } from '@/lib/i18n'
 import { Money } from '@/components/Currency'
+import { api, useAccount } from '@/lib/client/session'
+import { accountText } from '@/lib/dict/account'
 
 type B = {
   ref: string
@@ -30,6 +32,19 @@ export default function ManageBooking({ locale }: { locale: Locale }) {
   const [b, setB] = useState<B | null>(null)
   const [err, setErr] = useState('')
   const [asking, setAsking] = useState(false)
+  const { account } = useAccount()
+  const a = accountText[locale]
+  const [saved, setSaved] = useState<'idle' | 'saved' | 'failed'>('idle')
+
+  // Signed in: keep this booking on the account (the server checks the reference and email again).
+  async function saveToAccount() {
+    try {
+      await api('/api/me/bookings', { body: { ref, email } })
+      setSaved('saved')
+    } catch {
+      setSaved('failed')
+    }
+  }
 
   useEffect(() => {
     try {
@@ -53,6 +68,7 @@ export default function ManageBooking({ locale }: { locale: Locale }) {
       setB(null)
       return setErr(d.manage.notFound)
     }
+    setSaved('idle')
     setB((await r.json()).booking)
   }
 
@@ -91,8 +107,12 @@ export default function ManageBooking({ locale }: { locale: Locale }) {
           <span className="label">{d.book.email}</span>
           <input className="field" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </label>
-        <button className="btn btn-coral">{d.manage.find}</button>
-        {err && <p className="text-sm text-coral-deep">{err}</p>}
+        <button className="btn btn-primary">{d.manage.find}</button>
+        {err && (
+          <p className="text-sm text-[var(--color-alert)]" role="alert">
+            {err}
+          </p>
+        )}
       </form>
       {b && item && (
         <motion.div
@@ -117,9 +137,7 @@ export default function ManageBooking({ locale }: { locale: Locale }) {
                 )}
               </p>
             </div>
-            <span
-              className={`rounded-full px-3 py-1 text-xs font-bold uppercase ${b.status === 'confirmed' ? 'bg-emerald-100 text-emerald-800' : 'bg-ink/10 text-ink/70'}`}
-            >
+            <span className={`chip uppercase ${b.status === 'confirmed' ? 'chip-success' : 'chip-neutral'}`}>
               {b.status === 'confirmed' ? d.manage.badgeConfirmed : d.manage.badgeCancelled}
             </span>
           </div>
@@ -136,7 +154,7 @@ export default function ManageBooking({ locale }: { locale: Locale }) {
                 </p>
               )}
               <div className="flex gap-3">
-                <button className="btn btn-coral" onClick={cancel}>
+                <button className="btn btn-danger" onClick={cancel}>
                   {d.manage.confirmCancel}
                 </button>
                 <button className="btn btn-line" onClick={() => setAsking(false)}>
@@ -150,6 +168,24 @@ export default function ManageBooking({ locale }: { locale: Locale }) {
                 {d.manage.cancel}
               </button>
               <p className="mt-2 text-xs text-ink/70">{d.manage.cancelNote}</p>
+            </div>
+          )}
+          {account?.role === 'guest' && !account.demo && (
+            <div className="mt-4 border-t border-ink/10 pt-4">
+              {saved === 'saved' ? (
+                <p className="notice notice-success" role="status">
+                  {a.savedToAccount}
+                </p>
+              ) : (
+                <button className="btn btn-line min-h-11" onClick={saveToAccount}>
+                  {a.saveToAccount}
+                </button>
+              )}
+              {saved === 'failed' && (
+                <p className="notice notice-error mt-2" role="alert">
+                  {a.errors.server}
+                </p>
+              )}
             </div>
           )}
         </motion.div>

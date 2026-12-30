@@ -1,3 +1,4 @@
+import { currentUser, DEMO_GUEST } from '@/lib/auth'
 import { createBooking, PaypalOrderUsed, SoldOut } from '@/lib/db'
 import { verifyPaypalOrder, type PaymentStatus } from '@/lib/paypalVerify'
 import { stayQuote, tourQuote } from '@/lib/pricing'
@@ -13,7 +14,13 @@ export async function POST(req: Request) {
   const guests = Number(b.guests)
   const lang = b.lang === 'es' || b.lang === 'fr' ? b.lang : 'en'
   if (!validName(b.name) || !validEmail(b.email)) return bad('Invalid name or email')
-  const name = b.name.trim()
+  // Signed in: the booking joins the account. The shared demo guest always books under its own
+  // sample name and address, so nothing a visitor types there is shown to the next visitor.
+  const user = await currentUser(req).catch(() => null)
+  const demo = user?.demo === true
+  const name = demo ? DEMO_GUEST.name : b.name.trim()
+  const email = demo ? DEMO_GUEST.email : b.email.trim()
+  const account = user ? { userId: user.id, keepLatest: demo ? 3 : undefined } : {}
   // Optional PayPal (sandbox) payment captured in the browser before booking.
   let paypalOrderId: string | null = null
   if (b.payment === 'paypal') {
@@ -49,10 +56,11 @@ export async function POST(req: Request) {
         checkOut: b.checkOut as string,
         guests,
         name,
-        email: b.email,
+        email,
         lang,
         paypalOrderId,
         paymentStatus,
+        ...account,
       })
       return Response.json(r, { status: 201 })
     }
@@ -70,10 +78,11 @@ export async function POST(req: Request) {
         time: b.time as string,
         guests,
         name,
-        email: b.email,
+        email,
         lang,
         paypalOrderId,
         paymentStatus,
+        ...account,
       })
       return Response.json(r, { status: 201 })
     }

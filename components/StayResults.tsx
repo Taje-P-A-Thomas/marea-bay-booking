@@ -37,7 +37,7 @@ export default function StayResults({
       <p className="mb-5 flex items-center gap-2 text-sm text-ink/70">
         <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" /> {d.results.live}
       </p>
-      {!anyFree && <p className="mb-6 rounded-2xl bg-coral/10 p-4 text-coral-deep">{d.results.none}</p>}
+      {!anyFree && <p className="mb-6 notice notice-pending">{d.results.none}</p>}
       <div className="grid gap-5">
         {list.map(({ r, left, q }, i) => {
           const tooSmall = r.guests < guests
@@ -48,9 +48,14 @@ export default function StayResults({
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.06 }}
-              className={`card-shadow grid overflow-hidden rounded-3xl bg-white sm:grid-cols-[280px_1fr] ${tooSmall || soldOut ? 'opacity-60' : ''}`}
+              className={`card-shadow grid overflow-hidden rounded-3xl bg-white sm:grid-cols-[280px_1fr] ${tooSmall || soldOut ? 'ring-1 ring-ink/10' : ''}`}
             >
-              <Scene {...r.scene} id={`res-${r.slug}`} className="h-48 w-full sm:h-full" label={r.name[locale]} />
+              <Scene
+                {...r.scene}
+                id={`res-${r.slug}`}
+                className={`h-48 w-full sm:h-full ${tooSmall || soldOut ? 'opacity-50 grayscale' : ''}`}
+                label={r.name[locale]}
+              />
               <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                   <h2 className="font-serif text-2xl">{r.name[locale]}</h2>
@@ -59,7 +64,7 @@ export default function StayResults({
                     {d.rooms.upTo(r.guests)} · {r.beds[locale]} · {r.size} {d.rooms.size}
                   </p>
                   <p
-                    className={`mt-2 text-sm font-semibold ${soldOut ? 'text-ink/70' : (left ?? 9) <= 2 ? 'text-coral-deep' : 'text-lagoon'}`}
+                    className={`mt-2 text-sm font-semibold ${soldOut ? 'text-ink/70' : (left ?? 9) <= 2 ? 'text-amber-800' : 'text-lagoon'}`}
                   >
                     {left === undefined ? '…' : tooSmall ? d.results.tooMany(r.guests) : d.rooms.left(left)}
                   </p>
@@ -74,7 +79,7 @@ export default function StayResults({
                   {!tooSmall && !soldOut && left !== undefined && (
                     <Link
                       href={`/${locale}/book?kind=room&item=${r.slug}&in=${checkIn}&out=${checkOut}&guests=${guests}`}
-                      className="btn btn-coral mt-3"
+                      className="btn btn-primary mt-3"
                     >
                       {d.results.select}
                     </Link>

@@ -85,7 +85,7 @@ export default function SearchBar({
           </button>
         </div>
       </div>
-      <button className="btn btn-coral h-[50px]" disabled={!ok}>
+      <button className="btn btn-primary h-[50px]" disabled={!ok}>
         {d.search.cta}
       </button>
     </form>

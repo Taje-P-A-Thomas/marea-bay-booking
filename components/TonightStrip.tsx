@@ -42,12 +42,12 @@ export default function TonightStrip({ locale, today }: { locale: Locale; today:
                       ? `/${locale}/rooms/${r.slug}`
                       : `/${locale}/book?kind=room&item=${r.slug}&in=${today}&out=${out}&guests=${Math.min(2, r.guests)}`
                   }
-                  className={`block rounded-2xl border px-3 py-2 text-sm transition hover:border-lagoon ${off ? 'border-ink/10 opacity-50' : 'border-ink/15'}`}
+                  className={`block rounded-2xl border px-3 py-2 text-sm transition hover:border-lagoon ${off ? 'border-ink/10 bg-sand/60' : 'border-ink/15'}`}
                   title={off ? undefined : d.tonight.book}
                 >
                   <span className="block font-semibold leading-tight">{r.name[locale]}</span>
                   <span
-                    className={`text-xs ${off ? 'text-ink/70' : (left ?? 9) <= 2 ? 'text-coral-deep' : 'text-lagoon'}`}
+                    className={`text-xs ${off ? 'text-ink/70' : (left ?? 9) <= 2 ? 'text-amber-800' : 'text-lagoon'}`}
                   >
                     {left === undefined ? '…' : d.rooms.left(left)}
                     {!off && left !== undefined && (

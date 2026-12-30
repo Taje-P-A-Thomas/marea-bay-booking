@@ -7,6 +7,7 @@ import type { Locale } from '@/lib/catalog'
 import { currencies, type Currency } from '@/lib/currency'
 import { languageNames, locales, t } from '@/lib/i18n'
 import { setCurrency, useCurrency } from './Currency'
+import { accountText } from '@/lib/dict/account'
 
 export default function Header({ locale }: { locale: Locale }) {
   const d = t(locale)
@@ -36,6 +37,7 @@ export default function Header({ locale }: { locale: Locale }) {
     { href: `/${locale}#experiences`, label: d.nav.experiences },
     { href: `/${locale}#hotel`, label: d.nav.hotel },
     { href: `/${locale}/manage`, label: d.nav.manage },
+    { href: `/${locale}/account`, label: accountText[locale].nav },
   ]
   const light = home && !solid && !open
 
@@ -97,7 +99,7 @@ export default function Header({ locale }: { locale: Locale }) {
             id="top"
             className="hidden sm:flex"
           />
-          <Link href={`/${locale}/stay`} className="btn btn-coral hidden !px-4 !py-2 text-sm sm:inline-flex">
+          <Link href={`/${locale}/stay`} className="btn btn-primary hidden !px-4 !py-2 text-sm sm:inline-flex">
             {d.nav.book}
           </Link>
           <button
@@ -125,7 +127,7 @@ export default function Header({ locale }: { locale: Locale }) {
             id="menu"
             className="mt-2 flex sm:hidden"
           />
-          <Link href={`/${locale}/stay`} onClick={() => setOpen(false)} className="btn btn-coral mt-3 w-full">
+          <Link href={`/${locale}/stay`} onClick={() => setOpen(false)} className="btn btn-primary mt-3 w-full">
             {d.nav.book}
           </Link>
         </nav>
