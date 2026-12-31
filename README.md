@@ -6,6 +6,20 @@
 
 **Live demo:** https://marea-bay-booking.vercel.app
 
+## Screenshots
+
+From the live web version, December 2026.
+
+| Home                                                                          | Your stay                                                                                |
+| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| ![Home with the search bar and rooms free tonight](docs/screenshots/home.jpg) | ![Your stay: live availability and full prices for the dates](docs/screenshots/stay.jpg) |
+| Home with the search bar and rooms free tonight                               | Your stay: live availability and full prices for the dates                               |
+
+| Owner view                                                                                                      | Sign in                                                                          |
+| --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| ![Owner view (read-only demo): today's arrivals and departures, guests masked](docs/screenshots/owner-view.jpg) | ![Your account: sign in, demo guest or demo owner](docs/screenshots/sign-in.jpg) |
+| Owner view (read-only demo): today's arrivals and departures, guests masked                                     | Your account: sign in, demo guest or demo owner                                  |
+
 ## What it shows
 
 - **Live availability from the database.** Room calendars show rooms left and the nightly price for every date; tour pages show seats left per departure. Both refresh every 15 seconds while the page is open.
