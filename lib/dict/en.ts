@@ -177,7 +177,8 @@ export const en = {
     see: 'See departures',
   },
   footer: {
-    concept: 'Marea Bay is a fictional hotel. A concept booking site designed and built by Taje Thomas.',
+    concept:
+      'Marea Bay is a fictional hotel. A concept booking site. Designed and Developed by Tajé Pierre André Thomas.',
     built: 'Next.js · PostgreSQL (Neon) · Vercel',
   },
   prefs: {

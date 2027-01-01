@@ -2,7 +2,7 @@
 
 ![CI](https://github.com/Taje-P-A-Thomas/marea-bay-booking/actions/workflows/ci.yml/badge.svg)
 
-**Marea Bay** is a fictional boutique hotel on Jamaica's north-east coast. This is a concept booking site built by **Taje Thomas** to show a real booking engine with custom code: live availability, a guarded booking flow and full English, Spanish and French support, prices in five currencies. No real payment is taken: guests pay at the hotel, or, once connected, pay up front through PayPal's test sandbox.
+**Marea Bay** is a fictional boutique hotel on Jamaica's north-east coast. This is a concept booking site built to show a real booking engine with custom code: live availability, a guarded booking flow and full English, Spanish and French support, prices in five currencies. No real payment is taken: guests pay at the hotel, or, once connected, pay up front through PayPal's test sandbox. Designed and Developed by Tajé Pierre André Thomas.
 
 **Live demo:** https://marea-bay-booking.vercel.app
 

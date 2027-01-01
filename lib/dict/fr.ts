@@ -189,7 +189,8 @@ export const fr: Dict = {
     see: 'Voir les départs',
   },
   footer: {
-    concept: 'Marea Bay est un hôtel fictif. Un site de réservation conceptuel conçu et développé par Taje Thomas.',
+    concept:
+      'Marea Bay est un hôtel fictif. Un site de réservation conceptuel. Conçu et développé par Tajé Pierre André Thomas.',
     built: 'Next.js · PostgreSQL (Neon) · Vercel',
   },
   prefs: {
